@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unification Studio</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header><strong>▦ &nbsp; Unification Studio</strong><div class="header-actions"><button id="toggle-originals" aria-pressed="false">Show values in all tables</button><button id="open-library">Patterns <span id="count">0</span></button></div></header>
+<main>
+<nav aria-label="Workflow"><ol id="progress"></ol></nav>
+<section id="screen" aria-labelledby="title"></section>
+</main>
+<dialog id="library" aria-labelledby="library-title">
+<form method="dialog"><button class="close" aria-label="Close patterns">×</button></form>
+<h2 id="library-title">Pattern repository</h2>
+<div id="patterns"></div>
+</dialog>
+</body>
+</html>

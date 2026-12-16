@@ -1,0 +1,56 @@
+* { box-sizing: border-box }
+:root { color-scheme: light; --ink: #20352e; --muted: #52645d; --green: #195940; --line: #d8e4dc; --wash: #edf6ee; }
+body { margin: 0; background: #f5f6f1; color: var(--ink); font: 16px/1.5 system-ui, sans-serif }
+header { background: #17392e; color: #fff; padding: 14px max(5vw, 18px); display: flex; align-items: center; justify-content: space-between; gap: 10px }
+header strong { font-size: 1.12rem }
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px }
+.original-value, .show-originals .identifier-value { display: none }
+.show-originals .original-value { display: inline }
+header button { background: #244c3d; color: white; border-color: #658374 }
+header span { margin-left: 7px; padding: 2px 7px; background: #fff; color: var(--green); border-radius: 16px }
+main { max-width: 1280px; margin: auto; padding: 24px max(4vw, 16px) 48px }
+ol { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 24px; list-style: none }
+ol li { padding: 6px 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; font-size: .9rem }
+ol [aria-current] { color: white; background: var(--green); border-color: var(--green) }
+#screen, dialog { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 4vw, 36px) }
+h1, h2, h3, p { margin: 0 0 12px }
+h1 { font: 500 clamp(2.2rem, 5vw, 3.8rem)/1.04 Georgia, serif; letter-spacing: -.045em }
+h2 { font-size: 1.16rem }
+h3 { font-size: 1rem }
+p { color: var(--muted) }
+button, input, textarea { font: inherit }
+button { cursor: pointer; background: white; color: var(--green); border: 1px solid #aec8b7; border-radius: 8px; padding: 7px 13px; font-weight: 650 }
+button:disabled { opacity: .5; cursor: default }
+.primary { color: white; background: var(--green); border-color: var(--green) }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #4ca17a; outline-offset: 2px }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px }
+.pane { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; background: #fbfcfa }
+.after, .hint { background: var(--wash) }
+.hint { padding: 11px; border-radius: 8px }
+.table-scroll { overflow: auto; max-height: 390px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; background: white }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem }
+th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere }
+th { background: #eef3ef }
+caption { text-align: left; padding: 8px 9px; font-weight: 700 }
+.table-caption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px }
+.table-caption .table-display-toggle { white-space: nowrap; font-size: .8rem }
+.graph-scroll svg { display: block; width: 100%; min-width: 660px; padding: 12px 0 }
+.graph-node { fill: var(--wash); stroke: #aec8b7 }
+.graph-edge { fill: none; stroke: #628c77; stroke-width: 1.5 }
+.graph-arrow { fill: #628c77 }
+.graph-label { fill: var(--ink); font: 13px system-ui, sans-serif }
+table button { text-align: left; white-space: pre-wrap; padding: 3px 6px }
+.selected { background: #d7efde; color: #104c2f }
+.linked { background: #f7e4a4; color: #413300 }
+label.field { display: grid; gap: 4px; margin-bottom: 12px; max-width: 640px }
+input[type=text], textarea { padding: 8px; border: 1px solid #a9bfb1; border-radius: 6px; width: 100% }
+textarea { min-height: 64px; resize: vertical }
+[role=alert] { color: #9e2721 }
+details { margin-top: 15px }
+summary { cursor: pointer; font-weight: 650 }
+dialog { width: min(560px, 95vw); max-height: 90vh; overflow: auto }
+dialog::backdrop { background: #172b23aa }
+.close { float: right }
+article { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr } }
