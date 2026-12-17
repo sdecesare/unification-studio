@@ -6,6 +6,7 @@ header strong { font-size: 1.12rem }
 .project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 #project-status { font-size: .85rem }
 .project-setup { margin: 18px 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px }
+.pattern-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px }
 .project-list { display: grid; gap: 6px }
 .project-list button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left }
 .project-list small { color: var(--muted); font-weight: 400 }

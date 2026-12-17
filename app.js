@@ -4,8 +4,10 @@ const storageKey = "unification-studio-patterns-v1";
 const screen = document.querySelector("#screen");
 const library = document.querySelector("#library");
 const count = document.querySelector("#count");
-const labels = ["Load CSV", "Surfontologise column cells", "Column pushdown", "Surfontologise columns", "Tuple arity reduction", "Save pattern"];
+const labels = ["Load CSV", "Surfontologise column cells", "Column pushdown", "Surfontologise columns", "Tuple arity reduction"];
 const fullWorkflow = "full-transformation";
+const sharedWorkflow = "shared-transformation";
+let applySharedPattern;
 const fullPhases = labels.slice(1, 5);
 let patterns = [];
 let storageError = "";
@@ -81,15 +83,14 @@ function singlePhases() {
   });
   const tupleIndex = history.findIndex(step => step.kind === "tuple-reduction");
   const tupleDone = tupleIndex >= 0;
-  phases.push({group: 4, title: labels[4], action: ready ? showTupleReduction : undefined, pending: !tupleDone},
-    {group: 5, title: labels[5], action: tupleDone ? () => { viewing = tupleIndex; showSave(); } : undefined});
+  phases.push({group: 4, title: labels[4], action: ready ? showTupleReduction : undefined, pending: !tupleDone});
   return phases;
 }
 
 function singleContinuation(group) {
   const next = singlePhases().find(phase => phase.group >= group && phase.pending && phase.action);
   return next ? button("Continue to " + next.title[0].toLowerCase() + next.title.slice(1), next.action, "primary")
-    : button("Continue to save pattern", showSave, "primary");
+    : button("View tuple arity reduction", showTupleReduction, "primary");
 }
 
 function showLoadedTable() {
@@ -99,6 +100,7 @@ function showLoadedTable() {
 }
 
 function page(index, title, description, shared = false, column) {
+  applySharedPattern = undefined;
   screen.classList.toggle("completeness-page", shared && title === "Completeness");
   if (!shared) {
     if (table && (index !== 0 || title === "Loaded table")) {
@@ -111,7 +113,7 @@ function page(index, title, description, shared = false, column) {
     if (table && index > 0) checkpointProject({
       mode: "single", table, source, selection, activePattern, viewing,
       route: title === "Surfontologise column cells" ? "select"
-        : index === 5 ? "save" : title === "Tuple arity reduction" &&
+        : title === "Tuple arity reduction" &&
           !history.some(step => step.kind === "tuple-reduction") ? "tuple" : "result",
       history: history.map(step => step.mapping instanceof Map
         ? {...step, mapping: [...step.mapping], valueMapping: true} : step)
@@ -760,7 +762,7 @@ function showTupleResult(step) {
     grid("Places", ["Place", "Source column"], step.places));
   layout.append(before, after);
   const actions = el("div", undefined, "actions");
-  actions.append(button("Save pattern", showSave, "primary"));
+  addPatternAction(showSave);
   actions.append(button("Review phase history", () => {
     const details = screen.querySelector(".step-history");
     details.open = true;
@@ -776,9 +778,19 @@ function showTupleResult(step) {
   memberships), actions, linksToHistory());
 }
 
-function showSave() {
-  page(5, "Save the whole transformation",
-    "Describe when this pattern applies and what the learner should check.");
+function addPatternAction(action) {
+  const toolbar = el("div", undefined, "pattern-toolbar");
+  toolbar.append(button("Save pattern", action));
+  screen.prepend(toolbar);
+}
+
+function showSave(configuration) {
+  const shared = configuration?.operation === sharedWorkflow;
+  const settings = configuration || {
+    operation: fullWorkflow, domain: "own", matching: "exact", phases: fullPhases, columnScope: "all"
+  };
+  const dialog = document.querySelector("#save-pattern-dialog");
+  const holder = document.querySelector("#save-pattern-form");
   const form = el("form");
   function field(labelText, defaultValue, multiline = false) {
     const label = el("label", labelText, "field");
@@ -790,9 +802,11 @@ function showSave() {
     form.append(label);
     return input;
   }
-  const name = field("Pattern name", source?.name === "salary.csv" ? "University B transformation" : "Table transformation");
+  const name = field("Pattern name", shared ? "Multi-table transformation"
+    : source?.name === "salary.csv" ? "University B transformation" : "Table transformation");
   const applies = field("Applies when",
-    "Every column of a CSV should be identified, pushed down, and represented as a place in a tuple.", true);
+    shared ? "The input tables share the named columns used by these domains."
+      : "Every column of a CSV should be identified, pushed down, and represented as a place in a tuple.", true);
   const check = field("Output check",
     "One tuple per input row and one tuple-place mapping per input cell.", true);
   const error = el("p");
@@ -800,18 +814,17 @@ function showSave() {
   const save = el("button", "Save pattern", "primary");
   save.type = "submit";
   const actions = el("div", undefined, "actions");
-  actions.append(save, button("Back to result", () => showResult(viewing)));
+  actions.append(save, button("Cancel", () => dialog.close()));
   form.append(el("h2", "Saved phases"));
   const phases = el("ul");
-  phases.append(...fullPhases.map(phase => el("li", phase)));
+  phases.append(...settings.phases.map(phase => el("li", phase)));
   form.append(phases);
-  form.append(el("p", "On reuse · Run each phase on all columns of a fresh CSV."),
-    el("p", "Settings · Own domain · Exact text matching"),
+  form.append(el("p", shared ? "On reuse · Apply the saved domains and matching rules to tables with the same names and columns."
+    : "On reuse · Run each phase on all columns of a fresh CSV."),
     el("p", "Repository · " + (patterns.length || "Empty")), error, actions);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const pattern = {name: name.value.trim(), applies: applies.value.trim(), check: check.value.trim(),
-      operation: fullWorkflow, domain: "own", matching: "exact", phases: fullPhases, columnScope: "all"};
+    const pattern = {...settings, name: name.value.trim(), applies: applies.value.trim(), check: check.value.trim()};
     if (!pattern.name || !pattern.applies || !pattern.check) {
       error.textContent = "Complete all three fields.";
       return;
@@ -824,12 +837,14 @@ function showSave() {
     }
     patterns.push(pattern);
     count.textContent = patterns.length;
-    showResult(viewing);
-    const saved = el("p", "Pattern saved.", "hint");
+    dialog.close();
+    screen.querySelector(".pattern-save-status")?.remove();
+    const saved = el("p", "Pattern saved.", "hint pattern-save-status");
     saved.setAttribute("role", "status");
     screen.prepend(saved);
   });
-  screen.append(form);
+  holder.replaceChildren(form);
+  dialog.showModal();
 }
 
 function openLibrary() {
@@ -837,13 +852,24 @@ function openLibrary() {
   count.textContent = patterns.length;
   list.replaceChildren();
   if (storageError) list.append(el("p", storageError));
-  if (!patterns.length) list.append(el("p", "No saved patterns yet."));
-  for (const pattern of patterns) {
+  const apply = applySharedPattern;
+  const matchingPatterns = patterns.filter(pattern => (pattern.operation === sharedWorkflow) === Boolean(apply));
+  if (!matchingPatterns.length) list.append(el("p", "No saved patterns for this workflow yet."));
+  for (const pattern of matchingPatterns) {
     const item = el("article");
     item.append(el("h3", pattern.name), el("p", pattern.applies));
     if (pattern.operation === fullWorkflow) item.append(el("p", fullPhases.join(" → ")));
+    if (pattern.operation === sharedWorkflow) item.append(el("p", pattern.phases.join(" → ")));
+    const error = el("p");
+    error.setAttribute("role", "alert");
     item.append(
       button("Use pattern", () => {
+        if (apply) {
+          const message = apply(pattern);
+          if (message) error.textContent = message;
+          else library.close();
+          return;
+        }
         activePattern = pattern;
         selection = null;
         library.close();
@@ -853,7 +879,7 @@ function openLibrary() {
           showLoad();
           screen.insertBefore(el("p", "Load a CSV to use " + pattern.name + ".", "hint"), screen.children[2]);
         }
-      }, "primary"));
+      }, "primary"), error);
     list.append(item);
   }
   library.showModal();
@@ -1174,6 +1200,26 @@ function showSharedDomainWorkbench(tables, restored) {
     screen.append(grid("Tables", ["table_names"], tables.map(item => [item.name])),
       grid("Columns", ["table_names", "column_names"],
         tables.flatMap(item => item.columns.map(column => [item.name, column]))));
+    applySharedPattern = pattern => {
+      const applied = pattern.domains.map(domain => ({
+        name: domain.name, matching: domain.matching,
+        members: domain.members.map(member => {
+          const tableIndex = tables.findIndex(item => item.name === member.table);
+          return {tableIndex, column: tables[tableIndex]?.columns.indexOf(member.column) ?? -1};
+        })
+      }));
+      if (applied.some(domain => domain.members.some(member => member.column < 0))) {
+        return "This pattern requires the same table and column names as the saved pipeline.";
+      }
+      if (applied.some(domain => domain.matching === "integer" && domain.members.some(({tableIndex, column}) =>
+        tables[tableIndex].rows.some(row => !/^[+-]?\d+$/.test(row[column].trim()))))) {
+        return "A column in an integer-matched domain contains a value that isn’t an integer.";
+      }
+      domains = applied;
+      domainsFinished = true;
+      specifyPage();
+    };
+    document.querySelector("#open-library").hidden = false;
     continueTo(2, "Specify domains", specifyPage);
   }
 
@@ -1457,6 +1503,17 @@ function showSharedDomainWorkbench(tables, restored) {
           el("h2", "Process"), completenessInventory(item, dataTables));
         const graph = completenessGraph([...screen.querySelectorAll("table")].map(projectTable));
         screen.insertBefore(graph, screen.querySelector("h2"));
+        addPatternAction(() => showSave({
+          operation: sharedWorkflow,
+          phases: ["Specify domains", ...domains.map(domain => "Surfontologise " + domain.name),
+            "Push down table names", "Union", "Surfontologise dept", "Column pushdown",
+            "Surfontologise columns", "Tuple arity reduction", "Completeness"],
+          domains: domains.map(domain => ({
+            name: domain.name, matching: domain.matching,
+            members: domain.members.map(({tableIndex, column}) =>
+              ({table: tables[tableIndex].name, column: tables[tableIndex].columns[column]}))
+          }))
+        }));
         const actions = el("div", undefined, "actions shared-navigation");
         actions.append(button("Start a new pipeline", startNewProject));
         screen.append(actions);
@@ -2013,7 +2070,10 @@ function resumeProject(project) {
           ? {...step, mapping: new Map(step.mapping)} : step);
         if (state.route === "select") showSelect();
         else if (state.route === "tuple") showTupleReduction();
-        else if (state.route === "save") showSave();
+        else if (state.route === "save") {
+          showResult(viewing);
+          showSave();
+        }
         else showResult(viewing);
       } else throw Error("Unknown saved workflow.");
     }
