@@ -4,7 +4,7 @@ const storageKey = "unification-studio-patterns-v1";
 const screen = document.querySelector("#screen");
 const library = document.querySelector("#library");
 const count = document.querySelector("#count");
-const labels = ["Load CSV", "Surfontologise column cells", "Column pushdown", "Surfontologise columns", "Tuple arity reduction"];
+const labels = ["Load CSV", "Surfontologise column cells", "Column pushdown", "Surfontologise columns", "Tuple arity reduction", "Completeness"];
 const fullWorkflow = "full-transformation";
 const sharedWorkflow = "shared-transformation";
 let applySharedPattern;
@@ -83,7 +83,11 @@ function singlePhases() {
   });
   const tupleIndex = history.findIndex(step => step.kind === "tuple-reduction");
   const tupleDone = tupleIndex >= 0;
-  phases.push({group: 4, title: labels[4], action: ready ? showTupleReduction : undefined, pending: !tupleDone});
+  phases.push({group: 4, title: labels[4], action: ready ? showTupleReduction : undefined, pending: !tupleDone},
+    {group: 5, title: labels[5], action: tupleDone ? () => {
+      viewing = tupleIndex;
+      showSingleCompleteness(history[tupleIndex]);
+    } : undefined});
   return phases;
 }
 
@@ -101,7 +105,7 @@ function showLoadedTable() {
 
 function page(index, title, description, shared = false, column) {
   applySharedPattern = undefined;
-  screen.classList.toggle("completeness-page", shared && title === "Completeness");
+  screen.classList.toggle("completeness-page", title === "Completeness");
   if (!shared) {
     if (table && (index !== 0 || title === "Loaded table")) {
       const phases = singlePhases();
@@ -113,7 +117,7 @@ function page(index, title, description, shared = false, column) {
     if (table && index > 0) checkpointProject({
       mode: "single", table, source, selection, activePattern, viewing,
       route: title === "Surfontologise column cells" ? "select"
-        : title === "Tuple arity reduction" &&
+        : title === "Completeness" ? "completeness" : title === "Tuple arity reduction" &&
           !history.some(step => step.kind === "tuple-reduction") ? "tuple" : "result",
       history: history.map(step => step.mapping instanceof Map
         ? {...step, mapping: [...step.mapping], valueMapping: true} : step)
@@ -261,108 +265,6 @@ function setTableDisplay(tableNode, readable) {
   const toggle = tableNode.caption.querySelector(".table-display-toggle");
   toggle.setAttribute("aria-pressed", String(readable));
   toggle.textContent = readable ? "Show IDs" : "Show values";
-}
-
-function tupleGraph(mapping, describe, memberships) {
-  const details = el("details");
-  details.classList.add("tuple-graph");
-  const names = new Map();
-  for (const [tuple, object, place] of mapping) {
-    names.set(tuple, describe(tuple, "tuple"));
-    names.set(object, describe(object, "value"));
-    names.set(place, describe(place, "column"));
-  }
-  for (const [, column] of memberships) names.set(column, describe(column, "column-object"));
-  details.dataset.projectGraph = JSON.stringify({mapping, memberships, names: [...names]});
-  details.append(el("summary", "Show graph"));
-  const controls = el("div", undefined, "actions");
-  const label = el("label", "Tuple ");
-  const picker = el("select");
-  const tuples = [...new Set(mapping.map(([tuple]) => tuple))];
-  for (const [value, title] of [["", "All tuples"], ...tuples.map(id => [id, id])]) {
-    const option = el("option", title);
-    option.value = value;
-    picker.append(option);
-  }
-  label.append(picker);
-  const host = el("div", undefined, "table-scroll graph-scroll");
-  controls.append(label);
-  details.append(controls, el("p", "Solid lines connect tuples to their values. Dashed lines connect values to column objects."), host);
-
-  function draw() {
-    const rows = picker.value ? mapping.filter(([tuple]) => tuple === picker.value) : mapping;
-    const shown = [...new Set(rows.map(([tuple]) => tuple))];
-    const objects = [...new Set(rows.map(([, object]) => object))];
-    const visibleObjects = new Set(objects);
-    const visibleLinks = memberships.filter(([object]) => visibleObjects.has(object));
-    const columns = [...new Set(visibleLinks.map(([, column]) => column))];
-    const height = Math.max(shown.length, objects.length, columns.length, 2) * 52 + 50;
-    const left = new Map(shown.map((id, index) => [id, 46 + index * 52]));
-    const right = new Map(objects.map((id, index) => [id, 46 + index * 52]));
-    const columnNodes = new Map(columns.map((id, index) => [id, 46 + index * 52]));
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 1200 " + height);
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "Tuple graph with " + shown.length + " tuple nodes, " +
-      objects.length + " value objects, " + columns.length + " column objects, " +
-      rows.length + " tuple relationships, and " + visibleLinks.length + " column relationships.");
-    const shape = (tag, attrs, value) => {
-      const node = document.createElementNS(svg.namespaceURI, tag);
-      for (const [name, attribute] of Object.entries(attrs)) node.setAttribute(name, attribute);
-      if (value !== undefined) node.textContent = value;
-      svg.append(node);
-      return node;
-    };
-    shape("text", {x: 20, y: 16, class: "graph-label"}, "Tuples");
-    shape("text", {x: 580, y: 16, class: "graph-label"}, "Cell-value objects");
-    shape("text", {x: 980, y: 16, class: "graph-label"}, "Column objects");
-    rows.forEach(([tuple, object, place]) => {
-      const y1 = left.get(tuple);
-      const y2 = right.get(object);
-      const role = describe(place, "column") ?? place;
-      const path = shape("path", {d: "M 220 " + y1 + " C 360 " + y1 + ", 420 " + y2 + ", 568 " + y2,
-        class: "graph-edge"});
-      const tooltip = document.createElementNS(svg.namespaceURI, "title");
-      tooltip.textContent = tuple + " → " + object + " · " + role + " (" + place + ")";
-      path.append(tooltip);
-      shape("path", {d: "M 568 " + (y2 - 4) + " L 578 " + y2 + " L 568 " + (y2 + 4),
-        class: "graph-arrow"});
-      if (shown.length === 1) shape("text", {x: 420, y: y2 - 7, class: "graph-label"},
-        role === place ? place : place + " · " + role);
-    });
-    visibleLinks.forEach(([object, column]) => {
-      const y1 = right.get(object);
-      const y2 = columnNodes.get(column);
-      const path = shape("path", {d: "M 780 " + y1 + " C 850 " + y1 + ", 900 " + y2 + ", 968 " + y2,
-        class: "graph-edge graph-membership"});
-      const tooltip = document.createElementNS(svg.namespaceURI, "title");
-      tooltip.textContent = object + " belongs to " + column;
-      path.append(tooltip);
-      shape("path", {d: "M 968 " + (y2 - 4) + " L 978 " + y2 + " L 968 " + (y2 + 4),
-        class: "graph-arrow"});
-    });
-    function drawNodes(nodes, x, kind) {
-      nodes.forEach((y, id) => {
-        shape("rect", {x, y: y - 15, width: 200, height: 30, rx: 6, class: "graph-node"});
-        const original = describe(id, kind);
-        const text = shape("text", {x: x + 10, y: y + 5, class: "graph-label"},
-          original && kind !== "tuple" ? id + " · " + original : id);
-        if (text.textContent.length > 26) text.textContent = text.textContent.slice(0, 25) + "…";
-        const tooltip = document.createElementNS(svg.namespaceURI, "title");
-        tooltip.textContent = original ? id + " · " + original : id;
-        text.append(tooltip);
-      });
-    }
-    drawNodes(left, 20, "tuple");
-    drawNodes(right, 580, "value");
-    drawNodes(columnNodes, 980, "column-object");
-    host.replaceChildren(svg);
-  }
-  picker.addEventListener("change", draw);
-  details.addEventListener("toggle", () => {
-    if (details.open && !host.firstChild) draw();
-  });
-  return details;
 }
 
 function selectButton(title, item, accessibleName) {
@@ -762,20 +664,95 @@ function showTupleResult(step) {
     grid("Places", ["Place", "Source column"], step.places));
   layout.append(before, after);
   const actions = el("div", undefined, "actions");
-  addPatternAction(showSave);
+  actions.append(button("View completeness", () => showSingleCompleteness(step), "primary"));
   actions.append(button("Review phase history", () => {
     const details = screen.querySelector(".step-history");
     details.open = true;
     details.querySelector("summary").focus();
   }));
-  const placeNames = new Map(step.places);
-  const columnObjects = new Map(history.filter(item => item.kind === "identify-column")
-    .map(item => [item.column, item.id]));
+  screen.append(layout, actions, linksToHistory());
+}
+
+function catalogueTables(scope, finalTable, dataTables, domainNames, assignments) {
+  const tableKey = ["pipeline_names", "dataset_names", "table_names"];
+  const columnKey = [...tableKey, "column_names"];
+  return [
+    grid("pipelines", ["pipeline_names"], [[scope[0]]]),
+    grid("datasets", ["pipeline_names", "dataset_names"], [scope]),
+    grid("tables", tableKey, [[...scope, finalTable]]),
+    grid("domains", ["domain_names"], [...new Set(domainNames)].map(name => [name])),
+    grid("columns", columnKey, dataTables.flatMap(([name, columns]) =>
+      columns.map(column => [...scope, name, column]))),
+    grid("element_column_set_domain", [...columnKey, "domain_names"],
+      assignments.map(row => [...scope, ...row]))
+  ];
+}
+
+function inventoryTable(rows) {
+  return grid("inventory", ["carrier_kinds", "table_kinds", "carrier_names", "statuses",
+    "input_from_transformations", "last_shown_on", "notes"], rows);
+}
+
+function showSingleCompleteness(step) {
+  viewing = history.indexOf(step);
+  page(5, "Completeness", "Review the final data tables, catalogue and process inventory.");
+  const sourceName = step.before.name;
+  const basename = sourceName.replace(/\.csv$/i, "");
+  const finalTable = basename + "_tuples";
+  const identifiers = history.filter(item => item.kind === "identify-column");
+  const columnIds = new Map(identifiers.map(item => [item.column, item.id]));
   const memberships = history.filter(item => item.kind === "pushdown").flatMap(item =>
-    item.rows.map(([object]) => [object, columnObjects.get(item.column)]));
-  screen.append(layout, tupleGraph(step.mapping, (id, kind) =>
-    kind === "column" ? placeNames.get(id) : originalValue(id, kind === "column-object" ? "column" : kind),
-  memberships), actions, linksToHistory());
+    item.rows.map(([object]) => [object, columnIds.get(item.column)]));
+  const values = ["bie_ids", "values"];
+  const data = [
+    [finalTable, ["tuples"], step.tuples, "reference tuples", "tuple_arity_reduction", ["tuple"]],
+    ["tuple_place_tuple_mapping", ["tuples", "objects", "places"], step.mapping, "", "tuple_arity_reduction", ["tuple", "value"]],
+    ["column_objects", ["column_objects"], identifiers.map(item => [item.id]), "reference objects", "surfontologise_columns", ["column"]],
+    ["column_objects_values", values, identifiers.map(item => [item.id, item.path]),
+      "reference object-to-value mapping", "surfontologise_columns", ["column"]],
+    ["element_object_set_column", ["objects", "columns"], memberships, "", "surfontologise_columns", ["value", "column"]]
+  ];
+  const usedNames = new Set(data.map(([name]) => name));
+  const assignments = [];
+  const retired = [["table", "", sourceName, "retired", "surfontologise_column_cells", "tuple_arity_reduction",
+    "The rows continue in " + finalTable + " and tuple_place_tuple_mapping."]];
+  for (const item of history.filter(entry => !entry.kind)) {
+    const name = step.before.columns[item.column];
+    const unique = step.before.columns.indexOf(name) === step.before.columns.lastIndexOf(name);
+    const domain = unique ? name : name + " [" + (item.column + 1) + "]";
+    let mappingName = domain + "_values";
+    while (usedNames.has(mappingName)) mappingName += "_values";
+    usedNames.add(mappingName);
+    assignments.push([sourceName, name, domain]);
+    data.push([mappingName, values, [...item.mapping].map(([value, id]) => [id, value]),
+      "reference object-to-value mapping", "surfontologise_column_cells", ["value"]]);
+    retired.push(["table", "reference objects", domain, "retired", "surfontologise_column_cells",
+      "column_pushdown", "The objects continue in element_object_set_column. The value mapping is retained."]);
+  }
+  const retained = (name, kind, phase) => ["table", kind, name, "retained", phase, "completeness", ""];
+  const metadata = [
+    ["pipelines", "load"], ["datasets", "load"], ["tables", "tuple_arity_reduction"],
+    ["columns", "surfontologise_columns"], ["domains", "surfontologise_column_cells"],
+    ["element_column_set_domain", "surfontologise_column_cells"]
+  ];
+  const inventory = [["transformation", "", "completeness", "", "", "", "Shows the final data tables and catalogue."],
+    ...metadata.map(([name, phase]) => retained(name, "", phase)),
+    ...data.map(([name, , , kind, phase]) => retained(name, kind, phase)), ...retired];
+  screen.append(el("h2", "Data tables"),
+    ...data.map(([name, columns, rows, , , kinds]) => grid(name, columns, rows, {
+      originals: new Map(kinds.map((kind, column) => [column, kind]))
+    })),
+    grid("Places", ["Place", "Source column"], step.places),
+    el("h2", "Catalogue"),
+    ...catalogueTables([savedProject?.name || basename + "_pipeline", basename + "_dataset"],
+      finalTable, data, assignments.map(row => row[2]), assignments),
+    el("p", "The column-to-domain table records the domains used before tuple arity reduction."),
+    el("h2", "Process"), inventoryTable(inventory));
+  screen.insertBefore(completenessGraph([...screen.querySelectorAll("table")].map(projectTable)),
+    screen.querySelector("h2"));
+  addPatternAction(showSave);
+  screen.append(button("Start a new pipeline", startNewProject));
+  screen.scrollIntoView({block: "start"});
 }
 
 function addPatternAction(action) {
@@ -787,7 +764,7 @@ function addPatternAction(action) {
 function showSave(configuration) {
   const shared = configuration?.operation === sharedWorkflow;
   const settings = configuration || {
-    operation: fullWorkflow, domain: "own", matching: "exact", phases: fullPhases, columnScope: "all"
+    operation: fullWorkflow, domain: "own", matching: "exact", phases: [...fullPhases, "Completeness"], columnScope: "all"
   };
   const dialog = document.querySelector("#save-pattern-dialog");
   const holder = document.querySelector("#save-pattern-form");
@@ -858,7 +835,7 @@ function openLibrary() {
   for (const pattern of matchingPatterns) {
     const item = el("article");
     item.append(el("h3", pattern.name), el("p", pattern.applies));
-    if (pattern.operation === fullWorkflow) item.append(el("p", fullPhases.join(" → ")));
+    if (pattern.operation === fullWorkflow) item.append(el("p", [...fullPhases, "Completeness"].join(" → ")));
     if (pattern.operation === sharedWorkflow) item.append(el("p", pattern.phases.join(" → ")));
     const error = el("p");
     error.setAttribute("role", "alert");
@@ -1402,31 +1379,17 @@ function showSharedDomainWorkbench(tables, restored) {
   function completenessCatalogue(item, dataTables) {
     const pipeline = savedProject?.name || item.name + "_pipeline";
     const dataset = tables.map(sourceTable => sourceTable.name).join("_") + "_dataset";
-    const scope = [pipeline, dataset];
-    const tableKey = ["pipeline_names", "dataset_names", "table_names"];
-    const columnKey = [...tableKey, "column_names"];
-    const domainNames = [...new Set([...domains.map(domain => domain.name), "departments"])];
+    const domainNames = [...domains.map(domain => domain.name), "departments"];
     const unionDomains = item.columns.flatMap(column => {
       const domain = domains.find(entry => entry.members.some(member =>
         tables[member.tableIndex].columns[member.column] === column));
       const name = column === "dept" ? "departments" : domain?.name;
-      return name ? [[...scope, item.name, column, name]] : [];
+      return name ? [[item.name, column, name]] : [];
     });
-    const catalogue = [
-      grid("pipelines", ["pipeline_names"], [[pipeline]]),
-      grid("datasets", ["pipeline_names", "dataset_names"], [scope]),
-      grid("tables", tableKey, [[...scope, "sal_info_tuples"]]),
-      grid("domains", ["domain_names"], domainNames.map(name => [name])),
-      grid("columns", columnKey, dataTables.flatMap(([name, columns]) =>
-        columns.map(column => [...scope, name, column]))),
-      grid("element_column_set_domain", [...columnKey, "domain_names"], unionDomains)
-    ];
-    return catalogue;
+    return catalogueTables([pipeline, dataset], "sal_info_tuples", dataTables, domainNames, unionDomains);
   }
 
   function completenessInventory(item, dataTables) {
-    const headers = ["carrier_kinds", "table_kinds", "carrier_names", "statuses",
-      "input_from_transformations", "last_shown_on", "notes"];
     const rows = [["transformation", "", "completeness", "", "", "",
       "Shows the final data tables, catalogue and inventory."]];
     const retained = (name, kind, from, note = "") =>
@@ -1451,7 +1414,7 @@ function showSharedDomainWorkbench(tables, restored) {
       rows.push(retired(domain, "reference objects", "surfontologise_" + domain,
         "column_pushdown", "The objects continue in element_object_set_column. The value mapping is retained."));
     }
-    return grid("inventory", headers, rows);
+    return inventoryTable(rows);
   }
 
   function tuplePage(item, departments, objects, links, completed = false, completeness = false) {
@@ -1461,7 +1424,6 @@ function showSharedDomainWorkbench(tables, restored) {
     const run = () => {
       const tuples = item.rows.map((_, index) => ["TUP-" + (index + 1)]);
       const places = item.columns.map((name, column) => ["place" + (column + 1), name]);
-      const placeNames = new Map(places);
       const mapping = item.rows.flatMap((row, index) => {
         const tuple = tuples[index][0];
         labelsById.set(tuple, row.map(id => labelsById.get(id)).join(" | "));
@@ -1475,8 +1437,6 @@ function showSharedDomainWorkbench(tables, restored) {
       sharedPage(9, "Tuple arity reduction result",
         tuples.length + " tuples and " + mapping.length + " tuple-place mappings.");
       compare([tableView(item)], output());
-      screen.append(tupleGraph(mapping, (id, kind) =>
-        kind === "column" ? placeNames.get(id) : labelsById.get(id), links));
       saveSharedStep("tuple", item, departments, objects, links, true, false);
       const showCompleteness = () => {
         sharedPage(10, "Completeness", "The final tuples, membership links, and value mappings preserve the salary records.");
@@ -1749,7 +1709,7 @@ function completenessGraph(tables) {
     }
   }
   const places = new Map(tables.find(table => table.heading === "Places")?.rows || []);
-  const outputColumns = new Set(tables.find(table => table.heading === "column_objects_values")?.rows.map(row => row[1]));
+  const outputColumns = new Set(places.values());
 
   function fieldNode(table, column, value, row) {
     const field = table.headings[column];
@@ -1773,8 +1733,9 @@ function completenessGraph(tables) {
       type = "table";
     } else if (field === "Source column" ||
         (table.heading === "column_objects_values" && field === "values") ||
-        (field === "column_names" && row[2] === "sal_info" && outputColumns.has(value))) {
+        (field === "column_names" && table.heading === "element_column_set_domain" && outputColumns.has(value))) {
       type = "source-column";
+      if (table.heading === "column_objects_values") key = readableIds.get(row[0]) || value;
     } else if (field === "column_names") {
       type = "column";
       key = JSON.stringify([row[2], value]);
@@ -2028,14 +1989,7 @@ function viewProject(project) {
         if (graph?.kind === "completeness" && Array.isArray(graph.tables) && graph.tables.every(item =>
           item && Array.isArray(item.headings) && Array.isArray(item.rows) && Array.isArray(item.originals))) {
           review.append(completenessGraph(graph.tables));
-          continue;
         }
-        if (!graph || !Array.isArray(graph.mapping) || !Array.isArray(graph.memberships) ||
-            !Array.isArray(graph.names) || !graph.mapping.every(row => Array.isArray(row) && row.length === 3) ||
-            !graph.memberships.every(row => Array.isArray(row) && row.length === 2) ||
-            !graph.names.every(row => Array.isArray(row) && row.length === 2)) continue;
-        const labels = new Map(graph.names);
-        review.append(tupleGraph(graph.mapping, id => labels.get(id), graph.memberships));
       }
     } else {
       for (const item of project.sources) review.append(grid(item.name, item.columns, item.rows));
@@ -2070,6 +2024,7 @@ function resumeProject(project) {
           ? {...step, mapping: new Map(step.mapping)} : step);
         if (state.route === "select") showSelect();
         else if (state.route === "tuple") showTupleReduction();
+        else if (state.route === "completeness") showSingleCompleteness(history[viewing]);
         else if (state.route === "save") {
           showResult(viewing);
           showSave();
