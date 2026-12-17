@@ -3,15 +3,38 @@
 body { margin: 0; background: #f5f6f1; color: var(--ink); font: 16px/1.5 system-ui, sans-serif }
 header { background: #17392e; color: #fff; padding: 14px max(5vw, 18px); display: flex; align-items: center; justify-content: space-between; gap: 10px }
 header strong { font-size: 1.12rem }
-.header-actions { display: flex; flex-wrap: wrap; gap: 8px }
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+#project-status { font-size: .85rem }
+.project-setup { margin: 18px 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px }
+.project-list { display: grid; gap: 6px }
+.project-list button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left }
+.project-list small { color: var(--muted); font-weight: 400 }
+.project-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px }
+.project-row .project-delete { color: #972e26; border-color: #d5aaa5 }
+.project-row > .project-confirm { grid-column: 1 / -1 }
+.workflow-sidebar { position: sticky; top: 18px; align-self: start; max-height: calc(100dvh - 36px); overflow: auto; padding: 16px; background: white; border: 1px solid var(--line); border-radius: 14px }
+.workflow-sidebar h2 { font-size: .95rem }
+.workflow-sidebar:not(:has(nav:not([hidden]), #export-project:not([hidden]), .sidebar-actions button:not([hidden]))) { display: none }
+main:not(:has(nav:not([hidden]), #export-project:not([hidden]), .sidebar-actions button:not([hidden]))) { grid-template-columns: minmax(0, 1fr) }
+#export-project:not([hidden]) { display: block; position: sticky; top: 0; z-index: 1; width: 100%; margin-bottom: 12px; background: #edf6ee; text-align: left }
+.sidebar-actions { display: grid; gap: 8px }
+.sidebar-actions button { text-align: left }
 .original-value, .show-originals .identifier-value { display: none }
 .show-originals .original-value { display: inline }
 header button { background: #244c3d; color: white; border-color: #658374 }
 header span { margin-left: 7px; padding: 2px 7px; background: #fff; color: var(--green); border-radius: 16px }
-main { max-width: 1280px; margin: auto; padding: 24px max(4vw, 16px) 48px }
-ol { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 24px; list-style: none }
-ol li { padding: 6px 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; font-size: .9rem }
-ol [aria-current] { color: white; background: var(--green); border-color: var(--green) }
+main { max-width: 1920px; margin: auto; padding: 24px clamp(12px, 2vw, 36px) 48px; display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); gap: 20px }
+#progress { display: grid; gap: 5px; padding: 0; margin: 0 0 16px; list-style: none }
+#progress .phase { display: block; width: 100%; padding: 7px 9px; text-align: left; font-size: .9rem; border: 1px solid transparent; border-radius: 8px }
+#progress .phase-future { color: #65756d; background: #f5f7f5 }
+#progress .phase-visited { background: var(--wash); color: var(--green) }
+#progress [aria-current] { color: white; background: var(--green) }
+#screen { min-width: 0 }
+@media (max-width: 620px) {
+  main { grid-template-columns: minmax(130px, 32%) minmax(0, 1fr); gap: 8px; padding-inline: 8px }
+  .workflow-sidebar { padding: 7px; position: static; max-height: none }
+  .sidebar-actions button { padding-inline: 5px; font-size: .82rem }
+}
 #screen, dialog { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 4vw, 36px) }
 h1, h2, h3, p { margin: 0 0 12px }
 h1 { font: 500 clamp(2.2rem, 5vw, 3.8rem)/1.04 Georgia, serif; letter-spacing: -.045em }
@@ -27,20 +50,54 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px }
 .pane { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; background: #fbfcfa }
 .after, .hint { background: var(--wash) }
+.grid:has(> .after) > .pane { background: #f1f4f6; border-color: #c3d0d9; border-top: 4px solid #54738a }
+.grid:has(> .after) > .after { background: #e8f5eb; border-color: #abd3b7; border-top-color: #26734e }
+.grid:has(> .after) > .pane > h2 { color: #29485e; padding-bottom: 9px; border-bottom: 1px solid #c3d0d9 }
+.grid:has(> .after) > .after > h2 { color: #195940; border-bottom-color: #abd3b7 }
 .hint { padding: 11px; border-radius: 8px }
 .table-scroll { overflow: auto; max-height: 390px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; background: white }
-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem }
-th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere }
+table { width: max-content; min-width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem }
+th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: pre }
+td.table-note { width: 32em; min-width: 24em; max-width: 34em; white-space: pre-wrap; overflow-wrap: anywhere }
+.completeness-page .project-review .grid { grid-template-columns: minmax(0, 1fr) }
+.completeness-page .project-review .grid > .pane { padding: 0; border: 0; background: transparent }
+.completeness-page table { width: 100%; min-width: 0; table-layout: auto }
+.completeness-page :is(th, td) { white-space: pre-wrap; overflow-wrap: anywhere }
+.completeness-page td.table-note { width: 32%; min-width: 0; max-width: none }
 th { background: #eef3ef }
 caption { text-align: left; padding: 8px 9px; font-weight: 700 }
 .table-caption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px }
 .table-caption .table-display-toggle { white-space: nowrap; font-size: .8rem }
-.graph-scroll svg { display: block; width: 100%; min-width: 660px; padding: 12px 0 }
+.graph-scroll svg { display: block; width: 100%; min-width: 900px; padding: 12px 0 }
 .graph-node { fill: var(--wash); stroke: #aec8b7 }
 .graph-edge { fill: none; stroke: #628c77; stroke-width: 1.5 }
+.graph-membership { stroke-dasharray: 5 4 }
+.graph-tuple-object { stroke: #6550a0; stroke-dasharray: 3 3 }
+.graph-place-label { fill: #29485e; font: 600 12px system-ui, sans-serif; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round; pointer-events: none }
+.completeness-graph { max-height: min(70vh, 720px); cursor: grab; touch-action: none; user-select: none }
+.completeness-graph svg { min-width: 0 }
+.completeness-graph.graph-dragging, .completeness-graph.graph-dragging rect[role=button] { cursor: grabbing }
+.completeness-graph .graph-edge { opacity: .55; pointer-events: stroke }
+.completeness-graph .graph-edge:hover { opacity: 1; stroke-width: 3 }
+.completeness-table { fill: #dbe8f1; stroke: #91aabb }
+.completeness-row { fill: #f5f6fa; stroke: #bbbfd0 }
+.completeness-field { fill: #e6f4e9; stroke: #9cc6aa }
+.completeness-dialog { width: min(96vw, 1500px); max-height: 94dvh }
+.graph-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.graph-dialog-heading h2 { margin: 0 }
+.graph-dialog-controls { margin: 8px 0 }
+.completeness-graph rect[role=button] { cursor: pointer }
+.graph-node-text { pointer-events: none }
+.graph-has-highlight .graph-edge { opacity: .12 }
+.graph-has-highlight .graph-edge.graph-highlight { opacity: 1; stroke: #126346; stroke-width: 3 }
+.graph-has-highlight .graph-node:not(.graph-selected):not(.graph-connected),
+.graph-has-highlight .graph-node-text:not(.graph-text-highlight) { opacity: .35 }
+.graph-node.graph-selected { fill: #f4cc68; stroke: #805800; stroke-width: 3 }
+.graph-node.graph-connected { fill: #c9ebd4; stroke: #126346; stroke-width: 2 }
+.graph-node:focus-visible { outline: 3px solid #29485e }
 .graph-arrow { fill: #628c77 }
 .graph-label { fill: var(--ink); font: 13px system-ui, sans-serif }
-table button { text-align: left; white-space: pre-wrap; padding: 3px 6px }
+table button { text-align: left; white-space: pre; padding: 3px 6px }
 .selected { background: #d7efde; color: #104c2f }
 .linked { background: #f7e4a4; color: #413300 }
 label.field { display: grid; gap: 4px; margin-bottom: 12px; max-width: 640px }

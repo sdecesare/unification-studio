@@ -4,7 +4,7 @@ const storageKey = "unification-studio-patterns-v1";
 const screen = document.querySelector("#screen");
 const library = document.querySelector("#library");
 const count = document.querySelector("#count");
-const labels = ["Load CSV", "Surfontologise column cells", "Surfontologise columns", "Pushdown", "Tuple arity reduction", "Save pattern"];
+const labels = ["Load CSV", "Surfontologise column cells", "Column pushdown", "Surfontologise columns", "Tuple arity reduction", "Save pattern"];
 const fullWorkflow = "full-transformation";
 const fullPhases = labels.slice(1, 5);
 let patterns = [];
@@ -21,7 +21,6 @@ let history = [];
 let selection;
 let activePattern;
 let viewing = 0;
-let uploadVersion = 0;
 
 function el(tag, content, className) {
   const node = document.createElement(tag);
@@ -37,12 +36,88 @@ function button(title, action, className) {
   return node;
 }
 
-function page(index, title, description) {
-  document.querySelector("#progress").replaceChildren(...labels.map((label, i) => {
-    const item = el("li", (i + 1) + "  " + label);
-    if (i === index) item.setAttribute("aria-current", "step");
+function renderPhases(names, index, destinations) {
+  document.querySelector("#progress").replaceChildren(...names.map((name, i) => {
+    const item = el("li");
+    const label = (i + 1) + "  " + name;
+    const destination = destinations.get(i);
+    const control = destination ? button(label, destination, "phase phase-visited")
+      : el("span", label, "phase phase-future");
+    if (i === index) control.setAttribute("aria-current", "step");
+    item.append(control);
     return item;
   }));
+}
+
+const singleColumnPhases = [
+  {kind: undefined, label: name => "Surfontologise " + name + " cells", run: (_, column) => {
+    selection = {kind: "column", column};
+    showSelect();
+  }},
+  {kind: "pushdown", label: name => "Push down " + name, run: (name, column) => {
+    recordPushdownStep(name, column);
+    showResult(history.length - 1);
+  }},
+  {kind: "identify-column", label: name => "Surfontologise column " + name, run: (name, column) => {
+    recordColumnStep(name, column);
+    showResult(history.length - 1);
+  }}
+];
+
+function singlePhases() {
+  const phases = [{group: 0, title: labels[0], action: showLoadedTable}];
+  let ready = true;
+  singleColumnPhases.forEach(({kind, label, run}, index) => {
+    const completed = new Map();
+    history.forEach((step, stepIndex) => {
+      if (step.kind === kind) completed.set(step.column, stepIndex);
+    });
+    table.columns.forEach((name, column) => {
+      const recorded = completed.get(column);
+      const action = recorded !== undefined ? () => showResult(recorded) : ready ? () => run(name, column) : undefined;
+      phases.push({group: index + 1, column, title: label(name), action, pending: recorded === undefined});
+    });
+    ready = ready && completed.size === table.columns.length;
+  });
+  const tupleIndex = history.findIndex(step => step.kind === "tuple-reduction");
+  const tupleDone = tupleIndex >= 0;
+  phases.push({group: 4, title: labels[4], action: ready ? showTupleReduction : undefined, pending: !tupleDone},
+    {group: 5, title: labels[5], action: tupleDone ? () => { viewing = tupleIndex; showSave(); } : undefined});
+  return phases;
+}
+
+function singleContinuation(group) {
+  const next = singlePhases().find(phase => phase.group >= group && phase.pending && phase.action);
+  return next ? button("Continue to " + next.title[0].toLowerCase() + next.title.slice(1), next.action, "primary")
+    : button("Continue to save pattern", showSave, "primary");
+}
+
+function showLoadedTable() {
+  const original = history.find(step => !step.kind)?.before || table;
+  page(0, "Loaded table", "Review the input table for this run.");
+  screen.append(grid(original.name, original.columns, original.rows));
+}
+
+function page(index, title, description, shared = false, column) {
+  screen.classList.toggle("completeness-page", shared && title === "Completeness");
+  if (!shared) {
+    if (table && (index !== 0 || title === "Loaded table")) {
+      const phases = singlePhases();
+      const active = phases.findIndex(phase => phase.group === index &&
+        (column === undefined || phase.column === column));
+      renderPhases(phases.map(phase => phase.title), active,
+        new Map(phases.map((phase, position) => [position, phase.action])));
+    } else renderPhases(labels, index, new Map());
+    if (table && index > 0) checkpointProject({
+      mode: "single", table, source, selection, activePattern, viewing,
+      route: title === "Surfontologise column cells" ? "select"
+        : index === 5 ? "save" : title === "Tuple arity reduction" &&
+          !history.some(step => step.kind === "tuple-reduction") ? "tuple" : "result",
+      history: history.map(step => step.mapping instanceof Map
+        ? {...step, mapping: [...step.mapping], valueMapping: true} : step)
+    });
+  }
+  document.querySelector("#open-library").hidden = shared || index !== 1 || history.length !== 0;
   screen.replaceChildren(el("h1", title), el("p", description));
   screen.firstChild.id = "title";
   if (activePattern?.operation === fullWorkflow && index < 5) {
@@ -141,6 +216,7 @@ function grid(title, columns, rows, options = {}) {
     }
     values.forEach((value, column) => {
       const cell = line.insertCell();
+      if (columns[column] === "notes") cell.classList.add("table-note");
       const display = value === "" ? "(empty)" : value;
       if (options.select) {
         cell.append(selectButton(display, {kind: "cell", row, column},
@@ -185,8 +261,17 @@ function setTableDisplay(tableNode, readable) {
   toggle.textContent = readable ? "Show IDs" : "Show values";
 }
 
-function tupleGraph(mapping, describe) {
+function tupleGraph(mapping, describe, memberships) {
   const details = el("details");
+  details.classList.add("tuple-graph");
+  const names = new Map();
+  for (const [tuple, object, place] of mapping) {
+    names.set(tuple, describe(tuple, "tuple"));
+    names.set(object, describe(object, "value"));
+    names.set(place, describe(place, "column"));
+  }
+  for (const [, column] of memberships) names.set(column, describe(column, "column-object"));
+  details.dataset.projectGraph = JSON.stringify({mapping, memberships, names: [...names]});
   details.append(el("summary", "Show graph"));
   const controls = el("div", undefined, "actions");
   const label = el("label", "Tuple ");
@@ -200,20 +285,25 @@ function tupleGraph(mapping, describe) {
   label.append(picker);
   const host = el("div", undefined, "table-scroll graph-scroll");
   controls.append(label);
-  details.append(controls, host);
+  details.append(controls, el("p", "Solid lines connect tuples to their values. Dashed lines connect values to column objects."), host);
 
   function draw() {
     const rows = picker.value ? mapping.filter(([tuple]) => tuple === picker.value) : mapping;
     const shown = [...new Set(rows.map(([tuple]) => tuple))];
     const objects = [...new Set(rows.map(([, object]) => object))];
-    const height = Math.max(shown.length, objects.length, 2) * 52 + 50;
+    const visibleObjects = new Set(objects);
+    const visibleLinks = memberships.filter(([object]) => visibleObjects.has(object));
+    const columns = [...new Set(visibleLinks.map(([, column]) => column))];
+    const height = Math.max(shown.length, objects.length, columns.length, 2) * 52 + 50;
     const left = new Map(shown.map((id, index) => [id, 46 + index * 52]));
     const right = new Map(objects.map((id, index) => [id, 46 + index * 52]));
+    const columnNodes = new Map(columns.map((id, index) => [id, 46 + index * 52]));
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 800 " + height);
+    svg.setAttribute("viewBox", "0 0 1200 " + height);
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "Tuple graph with " + shown.length + " tuple nodes, " +
-      objects.length + " object nodes, and " + rows.length + " relationships. The mapping table lists each relationship.");
+      objects.length + " value objects, " + columns.length + " column objects, " +
+      rows.length + " tuple relationships, and " + visibleLinks.length + " column relationships.");
     const shape = (tag, attrs, value) => {
       const node = document.createElementNS(svg.namespaceURI, tag);
       for (const [name, attribute] of Object.entries(attrs)) node.setAttribute(name, attribute);
@@ -222,7 +312,8 @@ function tupleGraph(mapping, describe) {
       return node;
     };
     shape("text", {x: 20, y: 16, class: "graph-label"}, "Tuples");
-    shape("text", {x: 580, y: 16, class: "graph-label"}, "Objects");
+    shape("text", {x: 580, y: 16, class: "graph-label"}, "Cell-value objects");
+    shape("text", {x: 980, y: 16, class: "graph-label"}, "Column objects");
     rows.forEach(([tuple, object, place]) => {
       const y1 = left.get(tuple);
       const y2 = right.get(object);
@@ -234,14 +325,26 @@ function tupleGraph(mapping, describe) {
       path.append(tooltip);
       shape("path", {d: "M 568 " + (y2 - 4) + " L 578 " + y2 + " L 568 " + (y2 + 4),
         class: "graph-arrow"});
-      if (shown.length === 1) shape("text", {x: 440, y: y2 - 7, class: "graph-label"}, role);
+      if (shown.length === 1) shape("text", {x: 420, y: y2 - 7, class: "graph-label"},
+        role === place ? place : place + " · " + role);
+    });
+    visibleLinks.forEach(([object, column]) => {
+      const y1 = right.get(object);
+      const y2 = columnNodes.get(column);
+      const path = shape("path", {d: "M 780 " + y1 + " C 850 " + y1 + ", 900 " + y2 + ", 968 " + y2,
+        class: "graph-edge graph-membership"});
+      const tooltip = document.createElementNS(svg.namespaceURI, "title");
+      tooltip.textContent = object + " belongs to " + column;
+      path.append(tooltip);
+      shape("path", {d: "M 968 " + (y2 - 4) + " L 978 " + y2 + " L 968 " + (y2 + 4),
+        class: "graph-arrow"});
     });
     function drawNodes(nodes, x, kind) {
       nodes.forEach((y, id) => {
         shape("rect", {x, y: y - 15, width: 200, height: 30, rx: 6, class: "graph-node"});
         const original = describe(id, kind);
         const text = shape("text", {x: x + 10, y: y + 5, class: "graph-label"},
-          original && kind === "value" ? id + " · " + original : id);
+          original && kind !== "tuple" ? id + " · " + original : id);
         if (text.textContent.length > 26) text.textContent = text.textContent.slice(0, 25) + "…";
         const tooltip = document.createElementNS(svg.namespaceURI, "title");
         tooltip.textContent = original ? id + " · " + original : id;
@@ -250,6 +353,7 @@ function tupleGraph(mapping, describe) {
     }
     drawNodes(left, 20, "tuple");
     drawNodes(right, 580, "value");
+    drawNodes(columnNodes, 980, "column-object");
     host.replaceChildren(svg);
   }
   picker.addEventListener("change", draw);
@@ -275,77 +379,140 @@ function selectButton(title, item, accessibleName) {
 }
 
 function showLoad() {
-  page(0, "Load a CSV", "Preview your table and confirm the column names before loading.");
+  stageCsvFiles();
+}
+
+function stageCsvFiles(files = [], openPicker = false) {
+  page(0, "Load CSV files", "Add CSVs one at a time or in batches. Remove any table you don’t want to load.");
+  document.querySelector("#progress").closest("nav").hidden = true;
+  exportProjectButton.hidden = !savedProject;
   const input = el("input");
   input.type = "file";
   input.accept = ".csv,text/csv";
-  input.setAttribute("aria-label", "Choose CSV file");
-  const header = el("input");
-  header.type = "checkbox";
-  header.checked = true;
-  const label = el("label");
-  label.append(header, " First row contains column names");
-  const preview = el("div");
+  input.multiple = true;
+  input.setAttribute("aria-label", "Choose CSV files");
+  const previews = el("div", undefined, "grid");
   const message = el("p");
   message.setAttribute("role", "alert");
-  const load = button("Load table", () => {
-    table = readTable();
-    history = [];
-    selection = null;
-    showSelect();
-  }, "primary");
+  let reading = false;
 
-  function readTable() {
-    const [first, ...rest] = source.rows;
+  function asTable(file) {
+    const [first, ...rest] = file.rows;
     return {
-      name: source.name,
-      columns: header.checked ? first : first.map((_, i) => "Column " + (i + 1)),
-      rows: header.checked ? rest : source.rows
+      name: file.name.trim(),
+      columns: file.hasHeader ? first : first.map((_, index) => "Column " + (index + 1)),
+      rows: file.hasHeader ? rest : file.rows
     };
   }
 
-  function refresh() {
-    preview.replaceChildren();
-    load.disabled = !source;
-    if (!source) return;
-    const candidate = readTable();
-    load.disabled = !candidate.rows.length;
-    preview.append(grid(source.name + " · " + candidate.rows.length + " rows · " +
-      candidate.columns.length + " columns", candidate.columns, candidate.rows.slice(0, 20)));
-    if (candidate.rows.length > 20) preview.append(el("p", "Showing the first 20 rows."));
-    if (load.disabled) preview.append(el("p", "The table needs at least one data row."));
+  const load = button("Load tables", () => {
+    const candidates = files.map(asTable);
+    const names = candidates.map(item => item.name);
+    if (names.some(name => !name) || new Set(names).size !== names.length) {
+      message.textContent = "Give each table a distinct, non-empty name.";
+      return;
+    }
+    history = [];
+    selection = null;
+    openProjectButton.hidden = true;
+    exportProjectButton.hidden = false;
+    if (!reviewingProject) (savedProject || draftProject).sources = candidates;
+    document.querySelector("#progress").closest("nav").hidden = false;
+    if (candidates.length === 1) {
+      table = candidates[0];
+      if (table.name === files[0].defaultName) table = {...table, name: files[0].filename};
+      source = {name: table.name, filename: files[0].filename};
+      showSelect();
+    } else {
+      source = null;
+      table = null;
+      activePattern = null;
+      showSharedDomainWorkbench(candidates);
+    }
+  }, "primary");
+
+  function updateLoadButton() {
+    openProjectButton.hidden = reading || files.length > 0 || Boolean(savedProject);
+    load.disabled = reading || !files.length || files.some(file => !asTable(file).rows.length);
+    load.textContent = files.length === 1 ? "Load table" :
+      files.length > 1 ? "Load " + files.length + " tables" : "Load tables";
   }
 
-  function readSource(name, text) {
-    source = null;
-    message.textContent = "";
-    try {
-      source = {name, rows: parseCsv(text)};
-    } catch (error) {
-      message.textContent = error.message;
-    }
-    refresh();
+  function refresh() {
+    previews.replaceChildren();
+    files.forEach((file, index) => {
+      const pane = el("section", undefined, "pane");
+      const nameLabel = el("label", "Table name", "field");
+      const name = el("input");
+      name.type = "text";
+      name.value = file.name;
+      name.addEventListener("input", () => { file.name = name.value; });
+      nameLabel.append(name);
+      const headerLabel = el("label");
+      const header = el("input");
+      header.type = "checkbox";
+      header.checked = file.hasHeader;
+      headerLabel.append(header, " First row contains column names");
+      const preview = el("div");
+      function updatePreview() {
+        const candidate = asTable(file);
+        preview.replaceChildren(grid(file.filename + " · " + candidate.rows.length + " rows",
+          candidate.columns, candidate.rows.slice(0, 20)));
+        if (!candidate.rows.length) preview.append(el("p", "This table needs at least one data row."));
+        if (candidate.rows.length > 20) preview.append(el("p", "Showing the first 20 rows."));
+        updateLoadButton();
+      }
+      header.addEventListener("change", () => {
+        file.hasHeader = header.checked;
+        updatePreview();
+      });
+      pane.append(nameLabel, headerLabel, preview, button("Remove " + file.filename, () => {
+        files.splice(index, 1);
+        refresh();
+      }));
+      previews.append(pane);
+      updatePreview();
+    });
+    updateLoadButton();
+    checkpointProject({mode: "load", files});
   }
 
   input.addEventListener("change", async () => {
-    const version = ++uploadVersion;
-    const file = input.files[0];
-    if (!file) return;
-    source = null;
-    message.textContent = "";
-    refresh();
-    try {
-      const text = await file.text();
-      if (version === uploadVersion && input.isConnected) readSource(file.name, text);
-    } catch {
-      if (version === uploadVersion && input.isConnected) message.textContent = "Could not read this file.";
+    const chosen = [...input.files];
+    if (!chosen.length) return;
+    reading = true;
+    input.disabled = true;
+    updateLoadButton();
+    const errors = [];
+    for (const file of chosen) {
+      try {
+        const rows = parseCsv(await file.text());
+        const defaultName = file.name.replace(/\.csv$/i, "");
+        files.push({filename: file.name, name: defaultName, defaultName, rows, hasHeader: true});
+      } catch (error) {
+        errors.push(file.name + " · " + error.message);
+      }
     }
+    if (!input.isConnected) return;
+    reading = false;
+    input.value = "";
+    input.disabled = false;
+    message.textContent = errors.join(" ");
+    refresh();
   });
-  header.addEventListener("change", refresh);
+
   const actions = el("div", undefined, "actions");
-  actions.append(input, button("Load multiple CSVs", showSharedDomainWorkbench));
-  screen.append(actions, label, message, preview, load);
+  actions.append(input);
+  screen.append(projectSetup(() => checkpointProject({mode: "load", files})), actions, message, previews, load);
   refresh();
+  if (openPicker) input.click();
+}
+
+function stageCurrentCsv(current) {
+  const filename = source.filename;
+  const defaultName = filename.replace(/\.csv$/i, "");
+  const name = current.name === filename ? defaultName : current.name;
+  stageCsvFiles([{filename, name, defaultName, rows: [current.columns, ...current.rows], hasHeader: true}], true);
 }
 
 function transformedColumns() {
@@ -357,9 +524,9 @@ function valueColumns(steps = history) {
 }
 
 function linksToHistory() {
-  const details = el("details");
+  const details = el("details", undefined, "step-history");
   details.append(el("summary", "Step history · " + history.length));
-  [undefined, "identify-column", "pushdown", "tuple-reduction"].forEach((kind, phase) => {
+  [undefined, "pushdown", "identify-column", "tuple-reduction"].forEach((kind, phase) => {
     const list = el("div", undefined, "actions");
     history.forEach((step, i) => {
       if (step.kind === kind) list.append(button(step.title || "Surfontologise cells in " + table.columns[step.column],
@@ -371,7 +538,8 @@ function linksToHistory() {
 }
 
 function showSelect() {
-  page(1, "Surfontologise column cells", "Select a column to surfontologise, or inspect a row or cell.");
+  page(1, "Surfontologise column cells", "Select a column to surfontologise, or inspect a row or cell.", false,
+    selection?.kind === "column" ? selection.column : undefined);
   const layout = el("div", undefined, "grid");
   const input = el("section", undefined, "pane");
   input.append(el("h2", "Input table"), grid(table.name, table.columns, table.rows,
@@ -404,6 +572,7 @@ function showSelect() {
   action.append(run);
   layout.append(input, action);
   const actions = el("div", undefined, "actions");
+  if (source && !history.length) actions.append(button("Add another CSV", () => stageCurrentCsv(table)));
   actions.append(button("Load another CSV", () => {
     source = null;
     table = null;
@@ -441,10 +610,10 @@ function runEntirePattern() {
     if (!completed.has(column)) recordCellStep(column);
   }
   for (const [column, name] of table.columns.entries()) {
-    if (!history.some(step => step.kind === "identify-column" && step.column === column)) recordColumnStep(name, column);
+    if (!history.some(step => step.kind === "pushdown" && step.column === column)) recordPushdownStep(name, column);
   }
   for (const [column, name] of table.columns.entries()) {
-    if (!history.some(step => step.kind === "pushdown" && step.column === column)) recordPushdownStep(name, column);
+    if (!history.some(step => step.kind === "identify-column" && step.column === column)) recordColumnStep(name, column);
   }
   if (!history.some(step => step.kind === "tuple-reduction")) recordTupleStep();
   showResult(history.length - 1);
@@ -464,7 +633,7 @@ function showResult(index) {
   }
   const {before, after, column, mapping} = step;
   const name = before.columns[column];
-  page(1, "Inspect the cell result", "Click a value or identifier to trace its match across the tables.");
+  page(1, "Inspect the cell result", "Click a value or identifier to trace its match across the tables.", false, column);
   const layout = el("div", undefined, "grid");
   function highlight(id) {
     layout.querySelectorAll("[data-link]").forEach(node =>
@@ -490,43 +659,34 @@ function showResult(index) {
     selection = null;
     showSelect();
   }));
-  if (transformedColumns().size === table.columns.length) {
-    actions.append(button("Continue to surfontologise columns", showColumnPhase, "primary"));
-  }
+  actions.append(singleContinuation(1));
   screen.append(layout, actions, linksToHistory());
 }
 
-function recordColumnStep(name, column) {
-  const path = "/" + [table.name, name].map(encodeURIComponent).join("/") +
+function sourceColumnPath(name, column) {
+  return "/" + [table.name, name].map(encodeURIComponent).join("/") +
     (table.columns.indexOf(name) !== table.columns.lastIndexOf(name) ? "#" + (column + 1) : "");
+}
+
+function recordColumnStep(name, column) {
+  const path = sourceColumnPath(name, column);
   history.push({kind: "identify-column", title: "Surfontologise column " + name,
     column, path, id: "COL-" + (column + 1)});
 }
 
-function showColumnPhase() {
-  page(2, "Surfontologise columns", "Give each original column its own object identifier.");
-  const completed = new Set(history.filter(step => step.kind === "identify-column").map(step => step.column));
-  const actions = el("div", undefined, "actions");
-  table.columns.forEach((name, column) => {
-    const control = button("Surfontologise column " + name, () => {
-      recordColumnStep(name, column);
-      showResult(history.length - 1);
-    });
-    control.disabled = completed.has(column);
-    actions.append(control);
-  });
-  screen.append(grid(table.name, table.columns, table.rows, {originals: valueColumns()}), actions, linksToHistory());
-}
-
 function showColumnResult(step) {
-  page(2, step.title, "The identifier represents the source column itself.");
+  page(3, step.title, "The identifier represents the source column itself.", false, step.column);
   const previous = history.slice(0, viewing).filter(item => item.kind === "identify-column");
   const mappings = [...previous, step].map(item => [item.id, item.path]);
   const layout = el("div", undefined, "grid");
   const before = el("section", undefined, "pane");
-  before.append(el("h2", "Before"), grid("Source column", ["Column path"], [[step.path]]));
+  const pushed = history.find(item => item.kind === "pushdown" && item.column === step.column);
+  const relation = {originals: new Map([[0, "value"]])};
+  before.append(el("h2", "Before"), grid("cells_in_columns", ["cells", "columns"], pushed.rows, relation));
   const after = el("section", undefined, "pane after");
   after.append(el("h2", "After"),
+    grid("cells_in_columns", ["cells", "columns"], pushed.rows.map(([value]) => [value, step.id]),
+      {originals: new Map([[0, "value"], [1, "column"]])}),
     grid("columns · Reference objects", ["bie_ids"], mappings.map(([id]) => [id]),
       {originals: new Map([[0, "column"]])}),
     grid("columns_values · Value mapping", ["bie_ids", "values"], mappings,
@@ -535,36 +695,17 @@ function showColumnResult(step) {
   const sourceTable = el("details");
   sourceTable.append(el("summary", "View source table"),
     grid(table.name, table.columns, table.rows, {originals: valueColumns()}));
-  screen.append(layout, button("Back to columns", showColumnPhase), sourceTable, linksToHistory());
-  if (history.filter(item => item.kind === "identify-column").length === table.columns.length) {
-    screen.append(button("Continue to pushdown", showPushdown, "primary"));
-  }
+  screen.append(layout, singleContinuation(3), sourceTable, linksToHistory());
 }
 function recordPushdownStep(name, column) {
   const values = history.find(step => !step.kind && step.column === column);
-  const object = history.find(step => step.kind === "identify-column" && step.column === column);
-  const rows = [...values.mapping.values()].map(id => [id, object.id]);
+  const rows = [...values.mapping.values()].map(id => [id, sourceColumnPath(name, column)]);
   history.push({kind: "pushdown", title: "Push down " + name, column, rows});
-}
-
-function showPushdown() {
-  page(3, "Pushdown", "Choose a reference column to record which values belong to its source column.");
-  const actions = el("div", undefined, "actions");
-  const completed = new Set(history.filter(step => step.kind === "pushdown").map(step => step.column));
-  for (const [column, name] of table.columns.entries()) {
-    const control = button("Push down " + name, () => {
-      recordPushdownStep(name, column);
-      showResult(history.length - 1);
-    });
-    control.disabled = completed.has(column);
-    actions.append(control);
-  }
-  screen.append(grid(table.name, table.columns, table.rows, {originals: valueColumns()}), actions, linksToHistory());
 }
 
 function showPushdownResult(step) {
   const name = table.columns[step.column];
-  page(3, step.title, "Each distinct reference value is paired with its source column identifier.");
+  page(2, step.title, "Move the source column path into the data alongside each reference value.", false, step.column);
   const previous = history.slice(0, viewing).filter(item => item.kind === "pushdown").flatMap(item => item.rows);
   const columns = ["cells", "columns"];
   const relation = {originals: new Map([[0, "value"], [1, "column"]])};
@@ -580,10 +721,7 @@ function showPushdownResult(step) {
   const sourceTable = el("details");
   sourceTable.append(el("summary", "View source table"),
     grid(table.name, table.columns, table.rows, {originals: valueColumns()}));
-  screen.append(layout, button("Choose another column", showPushdown), sourceTable, linksToHistory());
-  if (history.filter(item => item.kind === "pushdown").length === table.columns.length) {
-    screen.append(button("Continue to tuple arity reduction", showTupleReduction, "primary"));
-  }
+  screen.append(layout, singleContinuation(2), sourceTable, linksToHistory());
 }
 
 function showTupleReduction() {
@@ -601,10 +739,7 @@ function showTupleReduction() {
 }
 
 function recordTupleStep() {
-  const places = table.columns.map((name, column) => {
-      const object = history.find(step => step.kind === "identify-column" && step.column === column);
-      return [object.id, name];
-    });
+  const places = table.columns.map((name, column) => ["place" + (column + 1), name]);
     const tuples = table.rows.map((_, row) => ["TUP-" + (row + 1)]);
     const mapping = table.rows.flatMap((row, index) => row.map((object, column) =>
       [tuples[index][0], object, places[column][0]]));
@@ -621,18 +756,24 @@ function showTupleResult(step) {
   after.append(el("h2", "After"),
     grid(step.before.name + " · Tuples", ["tuples"], step.tuples, {originals: new Map([[0, "tuple"]])}),
     grid("tuple_place_tuple_mapping", ["tuples", "objects", "places"], step.mapping,
-      {originals: new Map([[0, "tuple"], [1, "value"], [2, "column"]])}),
-    grid("Places", ["Column ID", "Source column"], step.places,
-      {originals: new Map([[0, "column"]])}));
+      {originals: new Map([[0, "tuple"], [1, "value"]])}),
+    grid("Places", ["Place", "Source column"], step.places));
   layout.append(before, after);
   const actions = el("div", undefined, "actions");
   actions.append(button("Save pattern", showSave, "primary"));
   actions.append(button("Review phase history", () => {
-    const details = screen.querySelector("details");
+    const details = screen.querySelector(".step-history");
     details.open = true;
     details.querySelector("summary").focus();
   }));
-  screen.append(layout, tupleGraph(step.mapping, originalValue), actions, linksToHistory());
+  const placeNames = new Map(step.places);
+  const columnObjects = new Map(history.filter(item => item.kind === "identify-column")
+    .map(item => [item.column, item.id]));
+  const memberships = history.filter(item => item.kind === "pushdown").flatMap(item =>
+    item.rows.map(([object]) => [object, columnObjects.get(item.column)]));
+  screen.append(layout, tupleGraph(step.mapping, (id, kind) =>
+    kind === "column" ? placeNames.get(id) : originalValue(id, kind === "column-object" ? "column" : kind),
+  memberships), actions, linksToHistory());
 }
 
 function showSave() {
@@ -682,8 +823,11 @@ function showSave() {
       return;
     }
     patterns.push(pattern);
+    count.textContent = patterns.length;
     showResult(viewing);
-    openLibrary();
+    const saved = el("p", "Pattern saved.", "hint");
+    saved.setAttribute("role", "status");
+    screen.prepend(saved);
   });
   screen.append(form);
 }
@@ -697,7 +841,7 @@ function openLibrary() {
   for (const pattern of patterns) {
     const item = el("article");
     item.append(el("h3", pattern.name), el("p", pattern.applies));
-    if (pattern.operation === fullWorkflow) item.append(el("p", pattern.phases.join(" → ")));
+    if (pattern.operation === fullWorkflow) item.append(el("p", fullPhases.join(" → ")));
     item.append(
       button("Use pattern", () => {
         activePattern = pattern;
@@ -718,28 +862,52 @@ function openLibrary() {
 count.textContent = patterns.length;
 document.querySelector("#open-library").addEventListener("click", openLibrary);
 const originalsToggle = document.querySelector("#toggle-originals");
+function refreshValuesControl() {
+  originalsToggle.hidden = ![...screen.querySelectorAll("table")]
+    .some(node => !node.closest("details:not([open])"));
+}
+new MutationObserver(refreshValuesControl).observe(screen, {
+  childList: true, subtree: true, attributes: true, attributeFilter: ["open"]
+});
 originalsToggle.addEventListener("click", () => {
   const visible = originalsToggle.getAttribute("aria-pressed") !== "true";
   originalsToggle.setAttribute("aria-pressed", String(visible));
   originalsToggle.textContent = visible ? "Show all IDs" : "Show values in all tables";
   screen.querySelectorAll("table:has(.table-display-toggle)").forEach(node => setTableDisplay(node, visible));
 });
-showLoad();
 
-function showSharedDomainWorkbench() {
-  const files = [];
-  let tables = [];
-  let domains = [];
-  let selected = new Set();
-  const results = [];
-  const labelsById = new Map();
-  const stages = ["Load tables", "Build catalogue", "Specify domains", "Surfontologise domain", "Push down table names", "Union", "Surfontologise dept", "Column pushdown", "Tuple arity reduction", "Completeness"];
+function showSharedDomainWorkbench(tables, restored) {
+  let domains = restored?.domains || [];
+  let selected = new Set(restored?.selected);
+  const results = (restored?.results || []).map(result => ({
+    ...result, domain: domains[result.domainIndex], values: new Map(result.values)
+  }));
+  const labelsById = new Map(restored?.labels);
+  const stages = new Map([
+    [0, "Load tables"], [1, "Build catalogue"], [2, "Specify domains"],
+    [4, "Push down table names"], [5, "Union"], [6, "Surfontologise dept"],
+    [7, "Column pushdown"], [8, "Surfontologise columns"],
+    [9, "Tuple arity reduction"], [10, "Completeness"]
+  ]);
   const sharedHistory = [];
   const progress = document.querySelector("#progress");
-  let currentStage;
+  let currentStage = 0;
+  let domainsFinished = restored?.domainsFinished || false;
+  let pushdownPhases = restored?.pushdownPhases || [];
+  let columnIdentificationPhases = restored?.columnIdentificationPhases || [];
+  let nextPhase;
+
+  function saveSharedStep(route, ...args) {
+    checkpointProject({mode: "shared", route, args, tables, domains, selected: [...selected],
+      domainsFinished, pushdownPhases, columnIdentificationPhases, labels: [...labelsById],
+      results: results.map(({domain, before, after, values}) =>
+        ({domainIndex: domains.indexOf(domain), before, after, values: [...values]}))});
+  }
 
   function rememberStage() {
     const snapshot = screen.cloneNode(true);
+    snapshot.querySelectorAll("table button:not(.table-display-toggle)")
+      .forEach(node => node.replaceWith(document.createTextNode(node.textContent)));
     snapshot.querySelectorAll(".shared-navigation, form, input, button:not(.table-display-toggle)")
       .forEach(node => node.remove());
     if (snapshot.querySelector("table")) {
@@ -749,24 +917,24 @@ function showSharedDomainWorkbench() {
     }
   }
 
-  function showSharedHistory() {
+  function showSharedHistory(initialStage) {
     const liveScreen = [...screen.childNodes];
     const liveProgress = [...progress.childNodes];
     const restore = () => {
       screen.replaceChildren(...liveScreen);
       progress.replaceChildren(...liveProgress);
-      highlightStage(currentStage);
+      renderSharedPhases(currentStage);
     };
-    function highlightStage(stage) {
-      [...progress.children].forEach((item, index) => {
-        if (index === stage) item.setAttribute("aria-current", "step");
-        else item.removeAttribute("aria-current");
-      });
-    }
-    const navigation = el("div", undefined, "actions");
+    const navigation = el("div", undefined, "actions shared-review");
     navigation.append(button("Return to current step", restore));
-    for (const entry of sharedHistory) {
-      navigation.append(button(entry.title, () => {
+    function reviewStage(stage) {
+      const entries = sharedHistory.filter(entry => entry.stage === stage);
+      while (navigation.children.length > 1) navigation.lastChild.remove();
+      for (const entry of entries) navigation.append(button(entry.title, () => showEntry(entry)));
+      const entry = entries.findLast(item => item.snapshot.querySelector(".after")) || entries.at(-1);
+      if (entry) showEntry(entry);
+    }
+    function showEntry(entry) {
         const content = entry.snapshot.cloneNode(true);
         content.querySelectorAll(".table-display-toggle").forEach(control => {
           const tableNode = control.closest("table");
@@ -774,92 +942,55 @@ function showSharedDomainWorkbench() {
             setTableDisplay(tableNode, !tableNode.classList.contains("show-originals")));
         });
         screen.replaceChildren(navigation, ...content.childNodes);
-        highlightStage(entry.stage);
-      }));
+        const destinations = new Map(sharedHistory.map(item => [item.stage, () => reviewStage(item.stage)]));
+        destinations.set(currentStage, restore);
+        renderSharedPhaseList(entry.stage, destinations);
     }
-    screen.replaceChildren(el("h1", "Step history"), navigation);
-    screen.firstChild.id = "title";
+    reviewStage(initialStage);
+  }
+
+  function renderSharedPhases(stage) {
+    const destinations = new Map(sharedHistory.map(entry => [entry.stage, () => showSharedHistory(entry.stage)]));
+    if (domainsFinished) {
+      domains.forEach((domain, index) => {
+        if (!results.some(item => item.domain === domain)) destinations.set(domain, () => runDomain(domain, index));
+      });
+    }
+    if (nextPhase) destinations.set(nextPhase.stage, nextPhase.action);
+    renderSharedPhaseList(stage, destinations);
+  }
+
+  function continueTo(stage, label, action) {
+    nextPhase = {stage, action};
+    screen.append(button(label, action, "primary"));
+    renderSharedPhases(currentStage);
+  }
+
+  function renderSharedPhaseList(stage, destinations) {
+    const phases = [...stages].flatMap(entry => {
+      if (entry[0] === 7 && pushdownPhases.length) return pushdownPhases;
+      if (entry[0] === 8 && columnIdentificationPhases.length) return columnIdentificationPhases;
+      return [entry];
+    });
+    phases.splice(3, 0, ...domains.map(domain => [domain, "Surfontologise " + domain.name]));
+    const links = new Map();
+    phases.forEach(([key], index) => {
+      if (destinations.has(key)) links.set(index, destinations.get(key));
+    });
+    renderPhases(phases.map(([, title]) => title), phases.findIndex(([key]) => key === stage), links);
   }
 
   function sharedPage(stage, title, description) {
     if (currentStage !== undefined) rememberStage();
     currentStage = stage;
-    page(stage, title, description);
-    document.querySelector("#progress").replaceChildren(...stages.map((label, i) => {
-      const item = el("li", (i + 1) + "  " + label);
-      if (i === stage) item.setAttribute("aria-current", "step");
-      return item;
-    }));
-    const back = el("div", undefined, "actions shared-navigation");
-    back.append(button("Single CSV workflow", showLoad));
-    if (sharedHistory.length) back.append(button("Step history", showSharedHistory));
-    screen.append(back);
-  }
-
-  function loadPage() {
-    sharedPage(0, "Load multiple CSVs", "Add each source table as a separate CSV. You can choose several files at once.");
-    const input = el("input");
-    input.type = "file";
-    input.accept = ".csv,text/csv";
-    input.multiple = true;
-    input.setAttribute("aria-label", "Add CSVs");
-    const previews = el("div", undefined, "grid");
-    const message = el("p");
-    message.setAttribute("role", "alert");
-    const load = button("Load tables", () => {
-      const names = files.map(file => file.name.trim());
-      if (names.some(name => !name) || new Set(names).size !== names.length) {
-        message.textContent = "Give each table a distinct, non-empty name.";
-        return;
-      }
-      tables = files.map((file, index) => ({
-        name: names[index], columns: file.rows[0], rows: file.rows.slice(1)
-      }));
-      cataloguePage();
-    }, "primary");
-
-    function refresh() {
-      previews.replaceChildren();
-      for (const file of files) {
-        const pane = el("section", undefined, "pane");
-        const label = el("label", "Table name", "field");
-        const name = el("input");
-        name.type = "text";
-        name.value = file.name;
-        name.addEventListener("input", () => { file.name = name.value; });
-        label.append(name);
-        pane.append(label, grid(file.filename, file.rows[0], file.rows.slice(1, 21)),
-          button("Remove " + file.filename, () => {
-            files.splice(files.indexOf(file), 1);
-            refresh();
-          }));
-        previews.append(pane);
-      }
-      load.disabled = files.length < 2;
-      load.textContent = "Load " + (files.length >= 2 ? files.length + " " : "") + "tables";
+    nextPhase = null;
+    page(stage, title, description, true);
+    renderSharedPhases(stage);
+    if (stage !== 10) {
+      const back = el("div", undefined, "actions shared-navigation");
+      back.append(button("Choose new CSV files", showLoad));
+      screen.append(back);
     }
-
-    input.addEventListener("change", async () => {
-      input.disabled = true;
-      load.disabled = true;
-      const errors = [];
-      for (const file of input.files) {
-        try {
-          const rows = parseCsv(await file.text());
-          if (rows.length < 2) throw Error("Include a header and at least one data row.");
-          files.push({filename: file.name, name: file.name.replace(/\.csv$/i, ""), rows});
-        } catch (error) {
-          errors.push(file.name + " · " + error.message);
-        }
-      }
-      if (!input.isConnected) return;
-      input.value = "";
-      input.disabled = false;
-      message.textContent = errors.join(" ");
-      refresh();
-    });
-    screen.append(input, message, previews, load);
-    refresh();
   }
 
   function key(tableIndex, column) {
@@ -874,6 +1005,7 @@ function showSharedDomainWorkbench() {
   function specifyPage() {
     sharedPage(2, "Specify shared domains",
       "Select column headings in at least two tables, then name the shared domain.");
+    saveSharedStep("domains");
     const panels = el("div", undefined, "grid");
     const form = el("form");
     const nameLabel = el("label", "Domain name", "field");
@@ -910,10 +1042,12 @@ function showSharedDomainWorkbench() {
           control.setAttribute("aria-pressed", String(selected.has(memberKey)));
           control.classList.toggle("selected", selected.has(memberKey));
           create.disabled = !spansTables(members());
+          saveSharedStep("domains");
+          captureProject();
         });
         control.setAttribute("aria-label", "Select " + item.name + "." + item.columns[column]);
         control.setAttribute("aria-pressed", String(selected.has(memberKey)));
-        control.disabled = assigned(tableIndex, column);
+        control.disabled = domainsFinished || assigned(tableIndex, column);
         header.replaceChildren(control);
       });
       pane.append(rendered);
@@ -941,20 +1075,49 @@ function showSharedDomainWorkbench() {
     form.append(nameLabel, matchingLabel, create, message);
     const list = el("section");
     if (domains.length) list.append(el("h2", "Shared domains"));
-    domains.forEach((domain, index) => {
+    domains.forEach(domain => {
       const item = el("article");
       item.append(el("h3", domain.name), el("p", domain.members.map(({tableIndex, column}) =>
         tables[tableIndex].name + "." + tables[tableIndex].columns[column]).join(", ")));
-      const result = results.find(entry => entry.domain === domain);
-      item.append(result ? button("View " + domain.name + " result", () => resultPage(result))
-        : button("Surfontologise " + domain.name, () => runDomain(domain, index), "primary"));
       list.append(item);
     });
-    screen.append(panels, form, list);
-    if (canContinue()) screen.append(button("Continue to push down table names", pushNamesPage, "primary"));
+    screen.append(panels);
+    if (!domainsFinished) screen.append(form);
+    screen.append(list);
+    if (!domainsFinished && domains.length) {
+      screen.append(button("Finish creating domains", () => {
+        domainsFinished = true;
+        selected.clear();
+        specifyPage();
+      }, "primary"));
+    }
+    if (domainsFinished) {
+      screen.append(button("Add another domain", () => {
+        domainsFinished = false;
+        specifyPage();
+      }));
+      continueAfterDomains();
+    }
+  }
+
+  function continueAfterDomains() {
+    const index = domains.findIndex(domain => !results.some(entry => entry.domain === domain));
+    if (index >= 0) {
+      const domain = domains[index];
+      continueTo(domain, "Continue to surfontologise " + domain.name, () => runDomain(domain, index));
+    } else if (canContinue()) {
+      continueTo(4, "Continue to push down table names", pushNamesPage);
+    } else {
+      screen.append(el("p", "Add shared domains for the remaining columns before pushing down table names."));
+    }
   }
 
   function runDomain(domain, index) {
+    const existing = results.find(result => result.domain === domain);
+    if (existing) {
+      resultPage(existing);
+      return;
+    }
     const before = tables;
     const ids = new Map();
     const values = new Map();
@@ -983,8 +1146,9 @@ function showSharedDomainWorkbench() {
   }
 
   function resultPage({domain, before, after, values}) {
-    sharedPage(3, "Surfontologise " + domain.name,
+    sharedPage(domain, "Surfontologise " + domain.name,
       "Equal values in the shared domain receive one identifier across the selected columns.");
+    saveSharedStep("domain-result", domains.indexOf(domain));
     before.forEach((item, tableIndex) => {
       if (item === after[tableIndex]) return;
       const layout = el("div", undefined, "grid");
@@ -1001,15 +1165,16 @@ function showSharedDomainWorkbench() {
     screen.append(grid(domain.name + " · Shared value mapping", ["bie_ids", "values"], [...values], {
       originals: new Map([[0, "value"]]), resolveOriginal: id => values.get(id)
     }), button("Back to shared domains", specifyPage));
-    if (canContinue()) screen.append(button("Continue to push down table names", pushNamesPage, "primary"));
+    continueAfterDomains();
   }
 
   function cataloguePage() {
     sharedPage(1, "Build catalogue", "Record the loaded tables and their columns.");
+    saveSharedStep("catalogue");
     screen.append(grid("Tables", ["table_names"], tables.map(item => [item.name])),
       grid("Columns", ["table_names", "column_names"],
-        tables.flatMap(item => item.columns.map(column => [item.name, column]))),
-      button("Specify domains", specifyPage, "primary"));
+        tables.flatMap(item => item.columns.map(column => [item.name, column]))));
+    continueTo(2, "Specify domains", specifyPage);
   }
 
   function canContinue() {
@@ -1044,6 +1209,7 @@ function showSharedDomainWorkbench() {
 
   function pushNamesPage() {
     sharedPage(4, "Push down table names", "Add a dept column containing each row’s source table name.");
+    saveSharedStep("push-names");
     if (tables.some(item => item.columns.includes("dept"))) {
       screen.append(el("p", "The source tables already contain a dept column. This step needs that column name for the table names."));
       return;
@@ -1051,12 +1217,13 @@ function showSharedDomainWorkbench() {
     const expanded = tables.map(item => ({...item, columns: [...item.columns, "dept"],
       rows: item.rows.map(row => [...row, item.name])}));
     compare(tables.map(item => tableView(item)), expanded.map(item => tableView(item, item.columns.slice(0, -1).keys())));
-    screen.append(button("Back to shared domains", specifyPage),
-      button("Continue to union", () => unionPage(expanded), "primary"));
+    screen.append(button("Back to shared domains", specifyPage));
+    continueTo(5, "Continue to union", () => unionPage(expanded));
   }
 
-  function unionPage(expanded) {
+  function unionPage(expanded, completed = false) {
     sharedPage(5, "Union", "Review which source columns correspond before combining rows into sal_info.");
+    saveSharedStep("union", expanded, completed);
     const first = expanded[0];
     const domainOf = (tableIndex, column) => results.find(({domain}) => domain.members.some(member =>
       member.tableIndex === tableIndex && member.column === column))?.domain;
@@ -1075,12 +1242,15 @@ function showSharedDomainWorkbench() {
     screen.append(grid("Column correspondence", ["sal_info", ...expanded.map(item => item.name)], correspondence));
     const combined = {name: "sal_info", columns: first.columns,
       rows: expanded.flatMap((item, index) => item.rows.map(row => permutations[index].map(column => row[column])))};
-    screen.append(button("Confirm correspondence and run union", () => {
+    const run = () => {
       sharedPage(5, "Union result", "The department values preserve which source table supplied each row.");
+      saveSharedStep("union", expanded, true);
       compare(expanded.map(item => tableView(item, item.columns.slice(0, -1).keys())),
         [tableView(combined, combined.columns.slice(0, -1).keys())]);
-      screen.append(button("Surfontologise dept", () => identifyDepartments(combined), "primary"));
-    }, "primary"));
+      continueTo(6, "Surfontologise dept", () => identifyDepartments(combined));
+    };
+    if (completed) run();
+    else screen.append(button("Confirm correspondence and run union", run, "primary"));
   }
 
   function identifyDepartments(before) {
@@ -1106,61 +1276,863 @@ function showSharedDomainWorkbench() {
       return position < 0 ? preferred.length : position;
     };
     order.sort((a, b) => rank(a) - rank(b));
-    screen.append(button("Continue to column pushdown", () =>
-      pushColumnPage(after, departments, order, [], []), "primary"));
+    pushdownPhases = order.map(column => [pushdownStage(column), "Push down " + after.columns[column]]);
+    saveSharedStep("departments", before);
+    continueTo(pushdownStage(order[0]), "Continue to push down " + after.columns[order[0]], () =>
+      pushColumnPage(after, departments, order, [], []));
   }
 
-  function pushColumnPage(item, departments, remaining, objects, links) {
+  function pushdownStage(column) {
+    return "pushdown:" + column;
+  }
+
+  function pushColumnPage(item, departments, remaining, objects, links, completed = false) {
     const [column, ...next] = remaining;
     const name = item.columns[column];
     const values = [...new Set(item.rows.map(row => row[column]))];
-    sharedPage(7, "Push down " + name, "Make this column an object and relate its reference values to it.");
+    sharedPage(pushdownStage(column), "Push down " + name, "Move the column name into the data alongside its reference values.");
+    saveSharedStep("push-column", item, departments, remaining, objects, links, completed);
     screen.append(relationView(name + " · Reference objects", ["bie_ids"], values.map(value => [value])));
-    screen.append(button("Run pushdown", () => {
-      const id = "COL-" + (column + 1);
-      labelsById.set(id, name);
-      const newObjects = [...objects, [id, name]];
-      const newLinks = [...links, ...values.map(value => [value, id])];
-      sharedPage(7, "Push down " + name, "The output records which objects belong to this column.");
+    const run = () => {
+      const newObjects = [...objects, [column, name]];
+      const newLinks = [...links, ...values.map(value => [value, name])];
+      sharedPage(pushdownStage(column), "Push down " + name, "The output records the column name alongside each reference object.");
       compare([relationView(name + " · Reference objects", ["bie_ids"], values.map(value => [value])),
-        relationView("element_object_set_column", ["objects", "columns"], links)],
-      [relationView("column_objects_values", ["bie_ids", "values"], newObjects, [0]),
-        relationView("element_object_set_column", ["objects", "columns"], newLinks)]);
-      const action = next.length ? () => pushColumnPage(item, departments, next, newObjects, newLinks)
-        : () => tuplePage(item, departments, newObjects, newLinks);
-      screen.append(button(next.length ? "Push down " + item.columns[next[0]] : "Continue to tuple arity reduction",
-        action, "primary"));
-    }, "primary"));
+        relationView("element_object_set_column", ["objects", "columns"], links, [0])],
+      [relationView("element_object_set_column", ["objects", "columns"], newLinks, [0])]);
+      if (next.length) {
+        continueTo(pushdownStage(next[0]), "Continue to push down " + item.columns[next[0]],
+          () => pushColumnPage(item, departments, next, newObjects, newLinks));
+      } else {
+        columnIdentificationPhases = newObjects.map(([index, name]) =>
+          [columnIdentificationStage(index), "Surfontologise " + name]);
+        const [firstColumn, firstName] = newObjects[0];
+        continueTo(columnIdentificationStage(firstColumn), "Continue to surfontologise " + firstName,
+          () => identifyPushedColumn(item, departments, newObjects, newLinks, []));
+      }
+      saveSharedStep("push-column", item, departments, remaining, objects, links, true);
+    };
+    if (completed) run();
+    else screen.append(button("Run pushdown", run, "primary"));
   }
 
-  function tuplePage(item, departments, objects, links) {
-    sharedPage(8, "Tuple arity reduction", "Give each sal_info row a tuple identifier and record the object at each place.");
-    screen.append(tableView(item), button("Run tuple arity reduction", () => {
+  function columnIdentificationStage(column) {
+    return "column-identification:" + column;
+  }
+
+  function identifyPushedColumn(item, departments, remaining, links, objects) {
+    const [[column, name], ...next] = remaining;
+    const id = "COL-" + (column + 1);
+    labelsById.set(id, name);
+    const updatedObjects = [...objects, [id, name]];
+    const columns = ["objects", "columns"];
+    const membershipView = identifiedColumns => {
+      const ids = new Map(identifiedColumns.map(([identifier, original]) => [original, identifier]));
+      const rows = links.map(([object, original]) => [object, ids.get(original) ?? original]);
+      return grid("element_object_set_column", columns, rows, {
+        originals: new Map([[0, "value"], [1, "column"]]),
+        resolveOriginal: (value, row, field) => field === 0 ? labelsById.get(value)
+          : ids.has(links[row][1]) ? links[row][1] : undefined
+      });
+    };
+    sharedPage(columnIdentificationStage(column), "Surfontologise " + name,
+      "Replace the pushed-down name " + name + " with its column object identifier.");
+    saveSharedStep("identify-column", item, departments, remaining, links, objects);
+    compare([membershipView(objects)],
+      [membershipView(updatedObjects),
+        relationView("column_objects_values", ["bie_ids", "values"], updatedObjects, [0])]);
+    if (next.length) {
+      const [[nextColumn, nextName]] = next;
+      continueTo(columnIdentificationStage(nextColumn), "Continue to surfontologise " + nextName,
+        () => identifyPushedColumn(item, departments, next, links, updatedObjects));
+    } else {
+      const ids = new Map(updatedObjects.map(([identifier, original]) => [original, identifier]));
+      const identified = links.map(([object, original]) => [object, ids.get(original)]);
+      continueTo(9, "Continue to tuple arity reduction", () =>
+        tuplePage(item, departments, updatedObjects, identified));
+    }
+  }
+
+  function completenessCatalogue(item, dataTables) {
+    const pipeline = savedProject?.name || item.name + "_pipeline";
+    const dataset = tables.map(sourceTable => sourceTable.name).join("_") + "_dataset";
+    const scope = [pipeline, dataset];
+    const tableKey = ["pipeline_names", "dataset_names", "table_names"];
+    const columnKey = [...tableKey, "column_names"];
+    const domainNames = [...new Set([...domains.map(domain => domain.name), "departments"])];
+    const unionDomains = item.columns.flatMap(column => {
+      const domain = domains.find(entry => entry.members.some(member =>
+        tables[member.tableIndex].columns[member.column] === column));
+      const name = column === "dept" ? "departments" : domain?.name;
+      return name ? [[...scope, item.name, column, name]] : [];
+    });
+    const catalogue = [
+      grid("pipelines", ["pipeline_names"], [[pipeline]]),
+      grid("datasets", ["pipeline_names", "dataset_names"], [scope]),
+      grid("tables", tableKey, [[...scope, "sal_info_tuples"]]),
+      grid("domains", ["domain_names"], domainNames.map(name => [name])),
+      grid("columns", columnKey, dataTables.flatMap(([name, columns]) =>
+        columns.map(column => [...scope, name, column]))),
+      grid("element_column_set_domain", [...columnKey, "domain_names"], unionDomains)
+    ];
+    return catalogue;
+  }
+
+  function completenessInventory(item, dataTables) {
+    const headers = ["carrier_kinds", "table_kinds", "carrier_names", "statuses",
+      "input_from_transformations", "last_shown_on", "notes"];
+    const rows = [["transformation", "", "completeness", "", "", "",
+      "Shows the final data tables, catalogue and inventory."]];
+    const retained = (name, kind, from, note = "") =>
+      ["table", kind, name, "retained", from, "completeness", note];
+    const retired = (name, kind, from, last, note) =>
+      ["table", kind, name, "retired", from, last, note];
+    const metadata = [
+      ["pipelines", "build_catalogue"],
+      ["datasets", "build_catalogue"],
+      ["tables", "tuple_arity_reduction"],
+      ["columns", "surfontologise_columns"],
+      ["domains", "push_down_table_names"],
+      ["element_column_set_domain", "union", "Shows domain membership recorded for sal_info at Union."]
+    ];
+    rows.push(...metadata.map(([name, from, note]) => retained(name, "", from, note)));
+    rows.push(...dataTables.map(([name, , kind, from]) => retained(name, kind, from)));
+    rows.push(...tables.map(sourceTable => retired(sourceTable.name, "", "push_down_table_names",
+      "union", "The rows continue in " + item.name + ".")));
+    rows.push(retired(item.name, "", "surfontologise_departments", "tuple_arity_reduction",
+      "The rows continue in sal_info_tuples and tuple_place_tuple_mapping."));
+    for (const domain of [...domains.map(entry => entry.name), "departments"]) {
+      rows.push(retired(domain, "reference objects", "surfontologise_" + domain,
+        "column_pushdown", "The objects continue in element_object_set_column. The value mapping is retained."));
+    }
+    return grid("inventory", headers, rows);
+  }
+
+  function tuplePage(item, departments, objects, links, completed = false, completeness = false) {
+    sharedPage(9, "Tuple arity reduction", "Give each sal_info row a tuple identifier and record the object at each place.");
+    saveSharedStep("tuple", item, departments, objects, links, completed, completeness);
+    screen.append(tableView(item));
+    const run = () => {
       const tuples = item.rows.map((_, index) => ["TUP-" + (index + 1)]);
+      const places = item.columns.map((name, column) => ["place" + (column + 1), name]);
+      const placeNames = new Map(places);
       const mapping = item.rows.flatMap((row, index) => {
         const tuple = tuples[index][0];
         labelsById.set(tuple, row.map(id => labelsById.get(id)).join(" | "));
-        return row.map((id, column) => [tuple, id, "COL-" + (column + 1)]);
+        return row.map((id, column) => [tuple, id, places[column][0]]);
       });
       const output = () => [
         relationView("sal_info_tuples", ["tuples"], tuples),
-        relationView("tuple_place_tuple_mapping", ["tuples", "objects", "places"], mapping)
+        relationView("tuple_place_tuple_mapping", ["tuples", "objects", "places"], mapping, [0, 1]),
+        grid("Places", ["Place", "Source column"], places)
       ];
-      sharedPage(8, "Tuple arity reduction result",
+      sharedPage(9, "Tuple arity reduction result",
         tuples.length + " tuples and " + mapping.length + " tuple-place mappings.");
       compare([tableView(item)], output());
-      screen.append(tupleGraph(mapping, id => labelsById.get(id)));
-      screen.append(button("View completeness", () => {
-        sharedPage(9, "Completeness", "The final tuples, membership links, and value mappings preserve the salary records.");
-        screen.append(...output(),
+      screen.append(tupleGraph(mapping, (id, kind) =>
+        kind === "column" ? placeNames.get(id) : labelsById.get(id), links));
+      saveSharedStep("tuple", item, departments, objects, links, true, false);
+      const showCompleteness = () => {
+        sharedPage(10, "Completeness", "The final tuples, membership links, and value mappings preserve the salary records.");
+        const valueHeaders = ["bie_ids", "values"];
+        const dataTables = [
+          ["sal_info_tuples", ["tuples"], "reference tuples", "tuple_arity_reduction"],
+          ["tuple_place_tuple_mapping", ["tuples", "objects", "places"], "", "tuple_arity_reduction"],
+          ["column_objects", ["column_objects"], "reference objects", "surfontologise_columns"],
+          ["column_objects_values", valueHeaders, "reference object-to-value mapping", "surfontologise_columns"],
+          ["element_object_set_column", ["objects", "columns"], "", "surfontologise_columns"],
+          ["departments_values", valueHeaders, "reference object-to-value mapping", "surfontologise_departments"],
+          ...results.map(({domain}) =>
+            [domain.name + "_values", valueHeaders, "reference object-to-value mapping", "surfontologise_" + domain.name])
+        ];
+        screen.append(el("h2", "Data tables"), ...output(),
+          relationView("column_objects", ["column_objects"], objects.map(([id]) => [id])),
           relationView("element_object_set_column", ["objects", "columns"], links),
-          relationView("column_objects_values", ["bie_ids", "values"], objects, [0]),
-          relationView("departments_values", ["bie_ids", "values"], departments, [0]),
-          ...results.map(result => relationView(result.domain.name + "_values", ["bie_ids", "values"],
-            [...result.values], [0])));
-      }, "primary"));
-    }, "primary"));
+          relationView("column_objects_values", valueHeaders, objects, [0]),
+          relationView("departments_values", valueHeaders, departments, [0]),
+          ...results.map(result => relationView(result.domain.name + "_values", valueHeaders,
+            [...result.values], [0])),
+          el("h2", "Catalogue"), ...completenessCatalogue(item, dataTables),
+          el("p", "The column-to-domain table records the membership established at Union, before tuple arity reduction."),
+          el("h2", "Process"), completenessInventory(item, dataTables));
+        const graph = completenessGraph([...screen.querySelectorAll("table")].map(projectTable));
+        screen.insertBefore(graph, screen.querySelector("h2"));
+        const actions = el("div", undefined, "actions shared-navigation");
+        actions.append(button("Start a new pipeline", startNewProject));
+        screen.append(actions);
+        saveSharedStep("tuple", item, departments, objects, links, true, true);
+        screen.scrollIntoView({block: "start"});
+      };
+      if (completeness) showCompleteness();
+      else continueTo(10, "View completeness", showCompleteness);
+    };
+    if (completed) run();
+    else screen.append(button("Run tuple arity reduction", run, "primary"));
   }
 
-  loadPage();
+  const routes = {
+    catalogue: cataloguePage, domains: specifyPage,
+    "domain-result": index => resultPage(results.find(result => result.domain === domains[index])),
+    "push-names": pushNamesPage, union: unionPage, departments: identifyDepartments,
+    "push-column": pushColumnPage, "identify-column": identifyPushedColumn, tuple: tuplePage
+  };
+  if (restored) {
+    currentStage = undefined;
+    routes[restored.route](...restored.args);
+  } else cataloguePage();
 }
+
+const projectPrefix = "unification-studio-project:";
+const projectStatus = document.querySelector("#project-status");
+const exportProjectButton = document.querySelector("#export-project");
+const openProjectButton = document.querySelector("#open-project");
+let savedProject;
+let draftProject = {sources: [], phases: []};
+let reviewingProject = false;
+let checkpointChanged = false;
+
+function checkpointProject(state) {
+  if (reviewingProject) return;
+  (savedProject || draftProject).checkpoint = state;
+  checkpointChanged = true;
+}
+
+function safeProjectFilename(name) {
+  return name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 100) + ".unification.json";
+}
+
+function nameDraft(title) {
+  const id = globalThis.crypto?.randomUUID?.() || String(Date.now());
+  savedProject = {...draftProject, format: "unification-studio", version: 1, id, name: title};
+  reviewingProject = false;
+  openProjectButton.hidden = true;
+  exportProjectButton.hidden = false;
+  checkpointChanged = true;
+}
+
+function projectSetup(checkpoint, afterSave) {
+  const form = el("form", undefined, "project-setup");
+  if (savedProject && !reviewingProject) {
+    form.hidden = true;
+    return form;
+  }
+  const field = el("label", "Pipeline name", "field");
+  const name = el("input");
+  name.type = "text";
+  name.required = true;
+  field.append(name);
+  const save = el("button", afterSave ? "Name and download" : "Name pipeline", "primary");
+  save.type = "submit";
+  const message = el("p");
+  message.setAttribute("role", "alert");
+  form.append(field, el("p", "Your progress saves in this browser. Download a pipeline file whenever you need a copy."),
+    save, message);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const title = name.value.trim();
+    if (!title) {
+      message.textContent = "Enter a pipeline name.";
+      return;
+    }
+    nameDraft(title);
+    form.hidden = true;
+    checkpoint();
+    captureProject();
+    afterSave?.();
+  });
+  return form;
+}
+
+function completenessGraph(tables) {
+  const container = el("div", undefined, "tuple-graph actions");
+  container.dataset.projectGraph = JSON.stringify({kind: "completeness", tables});
+  const dialog = el("dialog", undefined, "completeness-dialog");
+  dialog.setAttribute("aria-label", "Completeness graph");
+  const heading = el("div", undefined, "graph-dialog-heading");
+  heading.append(el("h2", "Completeness graph"), button("Close graph", () => dialog.close()));
+  const picker = el("select");
+  const all = el("option", "All tables");
+  all.value = "";
+  picker.append(all);
+  for (const table of tables) {
+    const option = el("option", table.heading);
+    option.value = table.heading;
+    picker.append(option);
+  }
+  const label = el("label", "Graph table ");
+  label.append(picker);
+  const summary = el("p");
+  summary.setAttribute("role", "status");
+  const selectionStatus = el("p");
+  selectionStatus.setAttribute("role", "status");
+  const host = el("div", undefined, "table-scroll graph-scroll completeness-graph");
+  const clear = button("Clear highlight", () => selectGraphNode());
+  const focus = button("Show only connections", () => {
+    focused = !focused;
+    if (!focused) picker.value = "";
+    draw();
+  });
+  const controls = el("div", undefined, "actions graph-dialog-controls");
+  const zoomReadout = el("span", "100%");
+  zoomReadout.setAttribute("aria-live", "polite");
+  const zoomOut = button("Zoom out", () => setZoom(zoom / 1.25));
+  const zoomIn = button("Zoom in", () => setZoom(zoom * 1.25));
+  const reset = button("Reset view", () => {
+    setZoom(1);
+    host.scrollTo(0, 0);
+  });
+  controls.append(label, focus, clear, zoomOut, zoomReadout, zoomIn, reset);
+  dialog.append(heading, controls, summary,
+    el("p", "Drag to pan. Select a node to highlight its links and connected objects."), selectionStatus, host);
+  container.append(button("Open completeness graph", () => {
+    dialog.showModal();
+    if (!host.firstChild) draw();
+  }, "primary"), dialog);
+  let currentGraph;
+  let selectedNode;
+  let focused = false;
+  let zoom = 1;
+  let drag;
+  let suppressClick = false;
+
+  function setZoom(value) {
+    const next = Math.min(3, Math.max(0.45, value));
+    const centerX = host.scrollLeft + host.clientWidth / 2;
+    const centerY = host.scrollTop + host.clientHeight / 2;
+    const ratio = next / zoom;
+    zoom = next;
+    if (currentGraph) {
+      currentGraph.svg.style.width = Math.round(Math.max(host.clientWidth, 900) * zoom) + "px";
+      host.scrollLeft = centerX * ratio - host.clientWidth / 2;
+      host.scrollTop = centerY * ratio - host.clientHeight / 2;
+    }
+    zoomReadout.textContent = Math.round(zoom * 100) + "%";
+    zoomOut.disabled = zoom <= 0.45;
+    zoomIn.disabled = zoom >= 3;
+  }
+
+  host.addEventListener("pointerdown", event => {
+    suppressClick = false;
+    if (event.button !== 0 || drag || !event.target.closest("svg")) return;
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY,
+      left: host.scrollLeft, top: host.scrollTop, moved: false};
+  });
+  host.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      host.setPointerCapture(event.pointerId);
+      host.classList.add("graph-dragging");
+      suppressClick = true;
+    }
+    host.scrollLeft = drag.left - dx;
+    host.scrollTop = drag.top - dy;
+    event.preventDefault();
+  });
+  function endDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = undefined;
+    host.classList.remove("graph-dragging");
+  }
+  host.addEventListener("pointerup", endDrag);
+  host.addEventListener("pointercancel", endDrag);
+  host.addEventListener("lostpointercapture", endDrag);
+  host.addEventListener("pointerleave", event => {
+    if (!drag?.moved) endDrag(event);
+  });
+  host.addEventListener("click", event => {
+    if (!suppressClick) return;
+    event.stopPropagation();
+    suppressClick = false;
+  }, true);
+
+  function highlightNode(id) {
+    if (!currentGraph) return;
+    selectedNode = id;
+    const connected = new Set(id === undefined ? [] : [id]);
+    let linkCount = 0;
+    for (const edge of currentGraph.edges) {
+      const incident = id !== undefined && (edge.from === id || edge.to === id);
+      if (incident) {
+        connected.add(edge.from);
+        connected.add(edge.to);
+        linkCount++;
+      }
+      edge.element.classList.toggle("graph-highlight", incident);
+    }
+    for (const [key, node] of currentGraph.nodes) {
+      node.rect.classList.toggle("graph-selected", key === id);
+      node.rect.classList.toggle("graph-connected", key !== id && connected.has(key));
+      node.text.classList.toggle("graph-text-highlight", connected.has(key));
+      node.rect.setAttribute("aria-pressed", String(key === id));
+    }
+    currentGraph.svg.classList.toggle("graph-has-highlight", id !== undefined);
+    clear.disabled = id === undefined;
+    focus.disabled = id === undefined;
+    focus.textContent = focused ? "Show full graph" : "Show only connections";
+    selectionStatus.textContent = id === undefined ? "" : currentGraph.nodes.get(id).label + " · " +
+      linkCount + " links · " + (connected.size - 1) + " connected nodes";
+  }
+
+  function selectGraphNode(id) {
+    selectedNode = id;
+    if (focused) {
+      if (id === undefined) focused = false;
+      draw();
+    } else highlightNode(id);
+  }
+
+  const readableIds = new Map();
+  for (const table of tables) {
+    for (const [row, column, readable] of table.originals) {
+      readableIds.set(table.rows[row][column], readable);
+    }
+  }
+  const places = new Map(tables.find(table => table.heading === "Places")?.rows || []);
+  const outputColumns = new Set(tables.find(table => table.heading === "column_objects_values")?.rows.map(row => row[1]));
+
+  function fieldNode(table, column, value, row) {
+    const field = table.headings[column];
+    let type = table.heading + "." + field;
+    let key = value;
+    let label = value;
+    if (["tuples", "objects", "bie_ids", "column_objects"].includes(field) ||
+        (table.heading === "element_object_set_column" && field === "columns")) {
+      type = "identifier";
+      if (readableIds.has(value)) label = readableIds.get(value) + " · " + value;
+    } else if (field === "places" || field === "Place") {
+      type = "place";
+      if (places.has(value)) label = places.get(value) + " · " + value;
+    } else if (field === "pipeline_names") {
+      type = "pipeline";
+    } else if (field === "dataset_names") {
+      type = "dataset";
+    } else if (field === "domain_names") {
+      type = "domain";
+    } else if (field === "table_names" || (field === "carrier_names" && row[0] === "table")) {
+      type = "table";
+    } else if (field === "Source column" ||
+        (table.heading === "column_objects_values" && field === "values") ||
+        (field === "column_names" && row[2] === "sal_info" && outputColumns.has(value))) {
+      type = "source-column";
+    } else if (field === "column_names") {
+      type = "column";
+      key = JSON.stringify([row[2], value]);
+      label = row[2] + "." + value;
+    }
+    return {id: JSON.stringify([type, key]), label: label || "(blank)", type};
+  }
+
+  function draw() {
+    const selected = tables.filter(table => !picker.value || table.heading === picker.value);
+    let tableNodes = new Map();
+    let rowNodes = [];
+    let valueNodes = new Map();
+    let edges = [];
+    selected.forEach(table => {
+      const tableId = JSON.stringify(["table", table.heading]);
+      tableNodes.set(tableId, {id: tableId, label: table.heading, type: "table"});
+      table.rows.forEach((row, index) => {
+        const id = JSON.stringify(["row", table.heading, index]);
+        rowNodes.push({id, label: table.heading + " · row " + (index + 1), type: "row"});
+        edges.push({from: tableId, to: id, role: "row"});
+        row.forEach((value, column) => {
+          const field = fieldNode(table, column, value, row);
+          valueNodes.set(field.id, field);
+          edges.push({from: id, to: field.id, role: table.headings[column], column, value});
+        });
+      });
+    });
+    const tupleMapping = tables.find(table => table.heading === "tuple_place_tuple_mapping");
+    for (const row of tupleMapping?.rows || []) {
+      const tuple = fieldNode(tupleMapping, 0, row[0], row);
+      if (!valueNodes.has(tuple.id)) continue;
+      const object = fieldNode(tupleMapping, 1, row[1], row);
+      valueNodes.set(object.id, object);
+      edges.push({from: tuple.id, to: object.id, role: places.get(row[2]) || row[2], place: row[2], derived: true});
+    }
+    for (const key of tableNodes.keys()) valueNodes.delete(key);
+    if (focused) {
+      edges = edges.filter(edge => edge.from === selectedNode || edge.to === selectedNode);
+      const visible = new Set([selectedNode, ...edges.flatMap(edge => [edge.from, edge.to])]);
+      tableNodes = new Map([...tableNodes].filter(([id]) => visible.has(id)));
+      rowNodes = rowNodes.filter(node => visible.has(node.id));
+      valueNodes = new Map([...valueNodes].filter(([id]) => visible.has(id)));
+    }
+    const positions = new Map();
+    const lanes = [[tableNodes.values(), 20], [rowNodes, 360], [valueNodes.values(), 800]];
+    for (const [nodes, x] of lanes) {
+      [...nodes].forEach((node, index) => positions.set(node.id, {...node, x, y: 48 + index * 36}));
+    }
+    const namespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(namespace, "svg");
+    const height = Math.max(tableNodes.size, rowNodes.length, valueNodes.size, 1) * 36 + 55;
+    svg.setAttribute("viewBox", "0 0 1120 " + height);
+    svg.setAttribute("role", "img");
+    const tally = focused ? positions.size + " nodes, " + edges.length + " relationships"
+      : selected.length + " tables, " + rowNodes.length + " row nodes, " + edges.length + " relationships";
+    svg.setAttribute("aria-label", "Completeness graph: " + tally);
+    summary.textContent = tally + ".";
+    function shape(tag, properties, text) {
+      const node = document.createElementNS(namespace, tag);
+      for (const [name, value] of Object.entries(properties)) node.setAttribute(name, value);
+      if (text !== undefined) node.textContent = text;
+      svg.append(node);
+      return node;
+    }
+    function tooltip(node, text) {
+      const title = document.createElementNS(namespace, "title");
+      title.textContent = text;
+      node.append(title);
+    }
+    for (const [x, text] of [[20, "Tables"], [360, "Rows"], [800, "Field values and objects"]]) {
+      shape("text", {x, y: 19, class: "graph-label"}, text);
+    }
+    for (const edge of edges) {
+      const {from, to, role, column, value, place} = edge;
+      const start = positions.get(from);
+      const end = positions.get(to);
+      const forward = end.x > start.x;
+      const sameLane = end.x === start.x;
+      const x1 = start.x + (forward ? 285 : 0);
+      const x2 = end.x + (forward || sameLane ? 0 : 285);
+      const middle = sameLane ? x1 - 70 : (x1 + x2) / 2;
+      const path = shape("path", {
+        d: "M " + x1 + " " + start.y + " C " + middle + " " + start.y + ", " +
+          middle + " " + end.y + ", " + x2 + " " + end.y,
+        class: edge.derived ? "graph-edge graph-tuple-object"
+          : role === "row" ? "graph-edge graph-membership" : "graph-edge",
+        "data-from": from, "data-to": to, "data-role": role,
+        ...(column === undefined ? {} : {"data-field-index": column, "data-field-value": value})
+      });
+      const relationship = place && place !== role ? place + " – " + role : role;
+      tooltip(path, start.label + " → " + relationship + " → " + end.label);
+      edge.element = path;
+      if (focused && edge.derived && from === selectedNode) {
+        shape("text", {x: x2 - 8, y: end.y - 6, "text-anchor": "end", class: "graph-place-label"}, relationship);
+      }
+    }
+    const nodes = new Map();
+    for (const node of positions.values()) {
+      const rect = shape("rect", {x: node.x, y: node.y - 13, width: 285, height: 26, rx: 6,
+        class: "graph-node completeness-" + (node.type === "row" ? "row" : node.type === "table" ? "table" : "field"),
+        "data-node-id": node.id, role: "button", tabindex: 0, "aria-label": node.label});
+      tooltip(rect, node.label);
+      const label = node.label.length > 39 ? node.label.slice(0, 38) + "…" : node.label;
+      const text = shape("text", {x: node.x + 8, y: node.y + 4, class: "graph-label graph-node-text"}, label);
+      tooltip(text, node.label);
+      const select = () => selectGraphNode(selectedNode === node.id ? undefined : node.id);
+      rect.addEventListener("click", select);
+      rect.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          select();
+        }
+      });
+      nodes.set(node.id, {rect, text, label: node.label});
+    }
+    host.replaceChildren(svg);
+    currentGraph = {svg, nodes, edges};
+    setZoom(zoom);
+    host.scrollTo(0, 0);
+    highlightNode(nodes.has(selectedNode) ? selectedNode : undefined);
+  }
+  picker.addEventListener("change", () => {
+    focused = false;
+    selectedNode = undefined;
+    draw();
+  });
+  return container;
+}
+
+
+function projectTable(node) {
+  const heading = node.caption?.querySelector(".table-caption > span")?.textContent || "";
+  const headings = [...node.tHead.rows[0].cells].map(cell => cell.textContent);
+  const originals = [];
+  const rows = [...node.tBodies[0].rows].map((row, rowIndex) => [...row.cells].map((cell, columnIndex) => {
+    const readable = cell.querySelector(".original-value");
+    if (readable) originals.push([rowIndex, columnIndex, readable.textContent]);
+    return cell.querySelector(".identifier-value")?.textContent ?? cell.textContent;
+  }));
+  return {heading, headings, rows, originals};
+}
+
+function captureProject() {
+  if (reviewingProject || !screen.querySelector("h1") ||
+      screen.querySelector(".project-review, .shared-review")) return;
+  const project = savedProject || draftProject;
+  const tables = [...screen.querySelectorAll("table")];
+  const heading = screen.querySelector("h1").textContent;
+  const phase = document.querySelector("#progress [aria-current]")?.textContent.trim() || heading;
+  const sections = [];
+  for (const tableNode of tables) {
+    const panel = tableNode.closest(".pane");
+    const label = panel?.querySelector("h2")?.textContent || "";
+    if (sections.at(-1)?.panel !== panel) sections.push({panel, label, tables: []});
+    if (!sections.length) sections.push({panel, label, tables: []});
+    sections.at(-1).tables.push(projectTable(tableNode));
+  }
+  const graphs = [...screen.querySelectorAll(".tuple-graph")].map(graph => JSON.parse(graph.dataset.projectGraph));
+  const description = screen.querySelector(":scope > p")?.textContent || "";
+  const key = JSON.stringify([phase, heading, sections.some(section => section.label.startsWith("After"))]);
+  const snapshot = {key, phase, heading, description,
+    sections: sections.map(({label, tables}) => ({label, tables})), graphs};
+  const existing = project.phases.findIndex(item => item.key === key);
+  if (existing < 0) project.phases.push(snapshot);
+  else {
+    if (!checkpointChanged && JSON.stringify(project.phases[existing]) === JSON.stringify(snapshot)) return;
+    project.phases[existing] = snapshot;
+  }
+  checkpointChanged = false;
+  if (savedProject) writeProject();
+}
+
+function writeProject() {
+  const project = savedProject;
+  try {
+    project.updatedAt = new Date().toISOString();
+    localStorage.setItem(projectPrefix + project.id, JSON.stringify(project));
+    projectStatus.textContent = project.name + " · Saved in this browser";
+    return true;
+  } catch {
+    projectStatus.textContent = project.name + " · Browser storage unavailable. Download to keep your changes.";
+    return false;
+  }
+}
+
+function validProject(project) {
+  const strings = values => Array.isArray(values) && values.every(value => typeof value === "string");
+  const tableData = item => item && strings(item.headings) && Array.isArray(item.rows) &&
+    item.rows.every(strings) && Array.isArray(item.originals);
+  return project?.format === "unification-studio" && project.version === 1 &&
+    typeof project.name === "string" && Array.isArray(project.sources) && Array.isArray(project.phases) &&
+    project.sources.every(table => table && typeof table.name === "string" && strings(table.columns) &&
+      Array.isArray(table.rows) && table.rows.every(strings)) &&
+    project.phases.every(phase => phase && typeof phase.heading === "string" && typeof phase.phase === "string" &&
+      Array.isArray(phase.sections) && phase.sections.every(section => section && Array.isArray(section.tables) &&
+        section.tables.every(tableData)));
+}
+
+function startNewProject() {
+  savedProject = undefined;
+  draftProject = {sources: [], phases: []};
+  reviewingProject = false;
+  source = null;
+  table = null;
+  history = [];
+  selection = null;
+  activePattern = null;
+  projectStatus.textContent = "";
+  exportProjectButton.hidden = true;
+  showLoad();
+}
+
+function viewProject(project) {
+  if (!validProject(project)) throw Error("Choose a valid Unification Studio pipeline file.");
+  savedProject = project;
+  reviewingProject = true;
+  openProjectButton.hidden = true;
+  exportProjectButton.hidden = false;
+  projectStatus.textContent = project.name + " · Reviewing saved pipeline";
+  document.querySelector("#open-library").hidden = true;
+  const snapshots = project.phases.filter(phase => phase.sections.length);
+  const names = ["Source tables", ...snapshots.map(phase => phase.heading)];
+  document.querySelector("#progress").closest("nav").hidden = false;
+
+  function show(index) {
+    screen.replaceChildren();
+    const review = el("div", undefined, "project-review");
+    const phase = snapshots[index - 1];
+    screen.classList.toggle("completeness-page", phase?.heading === "Completeness");
+    const title = el("h1", phase?.heading || "Source tables");
+    title.id = "title";
+    review.append(title);
+    if (phase?.description) review.append(el("p", phase.description));
+    if (phase) {
+      const comparison = el("div", undefined, "grid");
+      for (const section of phase.sections) {
+        const pane = el("section", undefined, section.label?.startsWith("After") ? "pane after" : "pane");
+        if (section.label) pane.append(el("h2", section.label));
+        for (const item of section.tables) {
+          const values = new Map(item.originals.filter(Array.isArray).map(([row, column, value]) => [row + ":" + column, value]));
+          pane.append(grid(item.heading, item.headings, item.rows, {
+            originals: new Map(item.headings.map((_, column) => [column, "value"])),
+            resolveOriginal: (_, row, column) => values.get(row + ":" + column)
+          }));
+        }
+        comparison.append(pane);
+      }
+      review.append(comparison);
+      for (const graph of phase.graphs || []) {
+        if (graph?.kind === "completeness" && Array.isArray(graph.tables) && graph.tables.every(item =>
+          item && Array.isArray(item.headings) && Array.isArray(item.rows) && Array.isArray(item.originals))) {
+          review.append(completenessGraph(graph.tables));
+          continue;
+        }
+        if (!graph || !Array.isArray(graph.mapping) || !Array.isArray(graph.memberships) ||
+            !Array.isArray(graph.names) || !graph.mapping.every(row => Array.isArray(row) && row.length === 3) ||
+            !graph.memberships.every(row => Array.isArray(row) && row.length === 2) ||
+            !graph.names.every(row => Array.isArray(row) && row.length === 2)) continue;
+        const labels = new Map(graph.names);
+        review.append(tupleGraph(graph.mapping, id => labels.get(id), graph.memberships));
+      }
+    } else {
+      for (const item of project.sources) review.append(grid(item.name, item.columns, item.rows));
+      if (!project.sources.length) review.append(el("p", "No source tables had been loaded."));
+    }
+    const actions = el("div", undefined, "actions");
+    if (project.checkpoint) actions.append(button("Resume pipeline", () => resumeProject(project), "primary"));
+    actions.append(button("Start a new pipeline", startNewProject));
+    review.append(actions);
+    screen.append(review);
+    renderPhases(names, index, new Map(names.map((_, i) => [i, () => show(i)])));
+  }
+  show(snapshots.length);
+}
+
+function resumeProject(project) {
+  const state = project.checkpoint;
+  try {
+    reviewingProject = false;
+    source = null;
+    table = null;
+    history = [];
+    selection = null;
+    activePattern = null;
+    if (state.mode === "load") stageCsvFiles(state.files);
+    else {
+      document.querySelector("#progress").closest("nav").hidden = false;
+      if (state.mode === "shared") showSharedDomainWorkbench(state.tables, state);
+      else if (state.mode === "single") {
+        ({table, source, selection, activePattern, viewing} = state);
+        history = state.history.map(step => step.valueMapping
+          ? {...step, mapping: new Map(step.mapping)} : step);
+        if (state.route === "select") showSelect();
+        else if (state.route === "tuple") showTupleReduction();
+        else if (state.route === "save") showSave();
+        else showResult(viewing);
+      } else throw Error("Unknown saved workflow.");
+    }
+    captureProject();
+  } catch {
+    viewProject(project);
+    const message = el("p", "This checkpoint could not be resumed. The saved results are available for review.");
+    message.setAttribute("role", "alert");
+    screen.prepend(message);
+  }
+}
+
+const projectDialog = document.querySelector("#project-dialog");
+const projectFile = document.querySelector("#project-file");
+const projectError = document.querySelector("#project-error");
+
+function showProjectPicker(keepOlderOpen = false) {
+  projectError.textContent = "";
+  projectFile.value = "";
+  const list = document.querySelector("#local-projects");
+  list.replaceChildren();
+  try {
+    const projects = Object.keys(localStorage).filter(key => key.startsWith(projectPrefix))
+      .reverse().map(storageKey => {
+        try { return {storageKey, project: JSON.parse(localStorage.getItem(storageKey))}; }
+        catch { return null; }
+      }).filter(entry => entry && validProject(entry.project));
+    projects.sort((a, b) => String(b.project.updatedAt || "").localeCompare(String(a.project.updatedAt || "")));
+    const names = new Set();
+    const recent = el("div", undefined, "project-list");
+    const older = el("details");
+    const archive = el("div", undefined, "project-list");
+    for (const {project, storageKey} of projects) {
+      const key = project.name.trim().toLocaleLowerCase();
+      const previous = names.has(key);
+      names.add(key);
+      const item = button(project.name, () => {
+        viewProject(project);
+        projectDialog.close();
+      });
+      const savedAt = Date.parse(project.updatedAt);
+      if (Number.isFinite(savedAt)) item.append(el("small", new Date(savedAt).toLocaleString()));
+      const row = el("div", undefined, "project-row");
+      const remove = button("Delete", () => {
+        const confirmation = el("div", undefined, "project-confirm actions");
+        confirmation.append(el("span", "Delete the browser copy of " + project.name + "?"),
+          button("Confirm delete", () => {
+            try {
+              localStorage.removeItem(storageKey);
+              if (!reviewingProject && savedProject && storageKey === projectPrefix + savedProject.id) {
+                draftProject = savedProject;
+                savedProject = undefined;
+                projectStatus.textContent = "Browser copy deleted. This run is still open.";
+                exportProjectButton.hidden = true;
+              }
+              showProjectPicker(previous);
+            } catch {
+              projectError.textContent = "The browser copy could not be deleted.";
+            }
+          }), button("Cancel deletion", () => {
+            confirmation.remove();
+            remove.focus();
+          }));
+        row.querySelector(".project-confirm")?.remove();
+        row.append(confirmation);
+        confirmation.querySelector("button").focus();
+      }, "project-delete");
+      remove.setAttribute("aria-label", "Delete " + project.name);
+      row.append(item, remove);
+      (previous ? archive : recent).append(row);
+    }
+    if (recent.childElementCount) list.append(el("h3", "Saved in this browser"), recent);
+    if (archive.childElementCount) {
+      older.append(el("summary", "Older copies (" + archive.childElementCount + ")"), archive);
+      older.open = keepOlderOpen;
+      list.append(older);
+    }
+  } catch {
+    projectError.textContent = "Browser copies could not be read. You can still choose a pipeline file.";
+  }
+}
+
+openProjectButton.addEventListener("click", () => {
+  showProjectPicker();
+  projectDialog.showModal();
+});
+projectFile.addEventListener("change", async () => {
+  const [file] = projectFile.files;
+  if (!file) return;
+  try {
+    viewProject(JSON.parse(await file.text()));
+    projectDialog.close();
+  } catch (error) {
+    projectError.textContent = error.message;
+  }
+});
+function downloadProject() {
+  if (!savedProject) return;
+  if (!reviewingProject) captureProject();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(savedProject, null, 2)], {type: "application/json"}));
+  const link = el("a");
+  link.href = url;
+  link.download = safeProjectFilename(savedProject.name);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+exportProjectButton.addEventListener("click", () => {
+  if (savedProject) {
+    downloadProject();
+    return;
+  }
+  const dialog = document.querySelector("#name-download-dialog");
+  const holder = document.querySelector("#name-download-form");
+  holder.replaceChildren(projectSetup(() => {}, () => {
+    dialog.close();
+    downloadProject();
+  }));
+  dialog.showModal();
+});
+new MutationObserver(captureProject).observe(screen, {childList: true, subtree: true});
+showLoad();
+

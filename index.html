@@ -8,11 +8,33 @@
 <script src="./app.js" defer></script>
 </head>
 <body>
-<header><strong>▦ &nbsp; Unification Studio</strong><div class="header-actions"><button id="toggle-originals" aria-pressed="false">Show values in all tables</button><button id="open-library">Patterns <span id="count">0</span></button></div></header>
+<header><strong>▦ &nbsp; Unification Studio</strong><div class="project-actions">
+  <span id="project-status" role="status"></span>
+  <button id="open-project">Open pipeline</button>
+</div></header>
 <main>
-<nav aria-label="Workflow"><ol id="progress"></ol></nav>
+<aside class="workflow-sidebar">
+  <button id="export-project" hidden>Download pipeline</button>
+  <nav aria-label="Workflow"><h2>Phases</h2><ol id="progress"></ol></nav>
+  <div class="sidebar-actions">
+    <button id="toggle-originals" aria-pressed="false" hidden>Show values in all tables</button>
+    <button id="open-library" hidden>Patterns <span id="count">0</span></button>
+  </div>
+</aside>
 <section id="screen" aria-labelledby="title"></section>
 </main>
+<dialog id="name-download-dialog" aria-labelledby="name-download-title">
+  <form method="dialog"><button class="close" aria-label="Cancel download">×</button></form>
+  <h2 id="name-download-title">Name your pipeline to download it</h2>
+  <div id="name-download-form"></div>
+</dialog>
+<dialog id="project-dialog" aria-labelledby="project-dialog-title">
+  <form method="dialog"><button class="close" aria-label="Close pipelines">×</button></form>
+  <h2 id="project-dialog-title">Open pipeline</h2>
+  <label class="field">Choose a pipeline file <input id="project-file" type="file" accept=".json,application/json"></label>
+  <div id="local-projects"></div>
+  <p id="project-error" role="alert"></p>
+</dialog>
 <dialog id="library" aria-labelledby="library-title">
 <form method="dialog"><button class="close" aria-label="Close patterns">×</button></form>
 <h2 id="library-title">Pattern repository</h2>
