@@ -7,6 +7,11 @@ header strong { font-size: 1.12rem }
 #project-status { font-size: .85rem }
 .project-setup { margin: 18px 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px }
 .pattern-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px }
+.completeness-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px }
+.completeness-title h1 { margin: 0 auto 0 0 }
+.completeness-title .pattern-toolbar, .completeness-title .tuple-graph { margin: 0 }
+.completeness-title .tuple-graph { margin-left: auto }
+.completeness-title .pattern-toolbar + .tuple-graph { margin-left: 0 }
 .project-list { display: grid; gap: 6px }
 .project-list button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left }
 .project-list small { color: var(--muted); font-weight: 400 }
@@ -63,6 +68,7 @@ td.table-note { width: 32em; min-width: 24em; max-width: 34em; white-space: pre-
 .completeness-page .project-review .grid { grid-template-columns: minmax(0, 1fr) }
 .completeness-page .project-review .grid > .pane { padding: 0; border: 0; background: transparent }
 .completeness-page table { width: 100%; min-width: 0; table-layout: auto }
+.completeness-page thead th { position: sticky; top: 0; z-index: 1; background: #eef3ef; box-shadow: 0 1px 0 var(--line) }
 .completeness-page :is(th, td) { white-space: pre-wrap; overflow-wrap: anywhere }
 .completeness-page td.table-note { width: 32%; min-width: 0; max-width: none }
 th { background: #eef3ef }
@@ -101,14 +107,58 @@ caption { text-align: left; padding: 8px 9px; font-weight: 700 }
 table button { text-align: left; white-space: pre; padding: 3px 6px }
 .selected { background: #d7efde; color: #104c2f }
 .linked { background: #f7e4a4; color: #413300 }
+table :is(td > button, th > button[aria-pressed]) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+}
+table :is(td > button, th > button[aria-pressed]):hover:not(:disabled) { box-shadow: inset 0 0 0 100vmax #14685520 }
+table :is(td > button, th > button[aria-pressed])[aria-pressed="true"] { background: #f7e4a4; color: #413300 }
 label.field { display: grid; gap: 4px; margin-bottom: 12px; max-width: 640px }
+label.field.trajectory-choice { display: flex; align-items: center; gap: .55rem; width: fit-content }
+label.trajectory-choice input[type=checkbox] { margin: 0; flex-shrink: 0 }
+label.field[hidden] { display: none }
+.trajectory-name-field small { color: var(--muted); font-size: .85rem; line-height: 1.4 }
 input[type=text], textarea { padding: 8px; border: 1px solid #a9bfb1; border-radius: 6px; width: 100% }
 textarea { min-height: 64px; resize: vertical }
 [role=alert] { color: #9e2721 }
 details { margin-top: 15px }
 summary { cursor: pointer; font-weight: 650 }
+.phase-catalogue { border-top: 1px solid var(--line); padding-top: .6rem; color: var(--ink) }
+.phase-catalogue summary { color: var(--green); padding: .2rem 0 }
 dialog { width: min(560px, 95vw); max-height: 90vh; overflow: auto }
 dialog::backdrop { background: #172b23aa }
 .close { float: right }
 article { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px }
 @media (max-width: 720px) { .grid { grid-template-columns: 1fr } }
+.domain-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 1rem }
+.layout-source, .layout-domains { min-width: 0 }
+.layout-dataset { margin-bottom: 1rem; padding: .65rem; border: 1px solid var(--line); border-radius: 8px }
+.layout-table-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: .65rem }
+.layout-table-card { min-width: 0 }
+.layout-name-control { margin-bottom: .25rem; border: 0; border-radius: 0; background: transparent; padding: .35rem .5rem }
+.layout-name-control:hover { background: #dcece3 }
+.layout-dataset > .layout-name-control { font-size: 1.05rem; font-weight: 700 }
+.layout-source .table-scroll { margin: .75rem 0 }
+.layout-matrix th button, .layout-matrix td button { display: block; width: 100%; text-align: left }
+.layout-matrix th button + button { margin-top: .3rem; font-size: .8em }
+.layout-matrix button[aria-pressed="true"] { outline: 2px solid #146855; outline-offset: -2px }
+.layout-matrix [data-layout-row] { touch-action: none; user-select: none }
+.layout-phase-review .layout-source button:disabled { opacity: 1; cursor: default }
+.layout-source [data-layout-name][aria-pressed="true"] { background: #f7e4a4; outline: 2px solid #146855; outline-offset: -2px }
+.layout-domain-card { color: #162520; border-radius: .5rem; padding: .7rem; margin-bottom: .6rem }
+.layout-domain-card h3 { margin: 0 0 .4rem }
+.domain-name-editor { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem }
+.domain-name-editor input { flex: 1; min-width: 0; width: 100% }
+.domain-name-editor button { flex-shrink: 0 }
+.trajectory-domain-results { display: grid; gap: 1.5rem; margin-bottom: 1rem }
+.trajectory-column-result > h2 { margin: .4rem 0 .65rem }
+.layout-piece { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .2rem 0 }
+.layout-tools { position: sticky; top: 12px; z-index: 1; align-items: center; flex-wrap: wrap; margin: 0 0 1rem; padding: .65rem; background: #fff; border: 1px solid #aec8b7; border-radius: 8px }
+.layout-tools[hidden] { display: none }
+.layout-tools input { min-width: 0; width: 100%; padding: .45rem }
+.layout-tools [role="status"] { flex-basis: 100%; margin: 0; font-size: .85rem }
+.layout-preview { margin-bottom: 1rem }
+@media (max-width: 950px) { .domain-layout { grid-template-columns: minmax(0, 1fr) } .layout-tools { position: static } }

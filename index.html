@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Surface Ontologisation</title>
+<title>Surface Ontologisation · v2.0</title>
 <link rel="stylesheet" href="./styles.css">
 <script src="./app.js" defer></script>
+<script src="./domain-layout.js" defer></script>
 </head>
 <body>
-<header><strong>▦ &nbsp; Surface Ontologisation</strong><div class="project-actions">
+<header><strong>▦ &nbsp; Surface Ontologisation · v2.0</strong><div class="project-actions">
   <span id="project-status" role="status"></span>
+  <button id="new-project">Start a new pipeline</button>
   <button id="open-project">Open pipeline</button>
 </div></header>
 <main>
@@ -23,6 +25,17 @@
 </aside>
 <section id="screen" aria-labelledby="title"></section>
 </main>
+<dialog id="new-project-dialog" aria-labelledby="new-project-title">
+  <h2 id="new-project-title">Start a new pipeline</h2>
+  <p>Save the current pipeline before starting a new one?</p>
+  <label class="field" id="new-project-name-field">Pipeline name <input id="new-project-name" type="text"></label>
+  <p id="new-project-error" role="alert"></p>
+  <div class="actions">
+    <button id="save-and-new" class="primary">Save and start new</button>
+    <button id="skip-and-new">Start without downloading</button>
+    <form method="dialog"><button>Cancel</button></form>
+  </div>
+</dialog>
 <dialog id="name-download-dialog" aria-labelledby="name-download-title">
   <form method="dialog"><button class="close" aria-label="Cancel download">×</button></form>
   <h2 id="name-download-title">Name your pipeline to download it</h2>

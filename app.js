@@ -1,12 +1,13 @@
 "use strict";
 
-const storageKey = "unification-studio-patterns-v1";
+const storageKey = "unification-studio-domain-layout-patterns-v1";
 const screen = document.querySelector("#screen");
 const library = document.querySelector("#library");
 const count = document.querySelector("#count");
 const labels = ["Load CSV", "Surfontologise column cells", "Column pushdown", "Surfontologise columns", "Tuple arity reduction", "Completeness"];
 const fullWorkflow = "full-transformation";
 const sharedWorkflow = "shared-transformation";
+const trajectoryWorkflow = "domain-trajectory";
 let applySharedPattern;
 const fullPhases = labels.slice(1, 5);
 let patterns = [];
@@ -67,9 +68,15 @@ const singleColumnPhases = [
 ];
 
 function singlePhases() {
-  const phases = [{group: 0, title: labels[0], action: showLoadedTable}];
+  const phases = source?.trajectory ? trajectoryPhaseEntries(source.trajectory, true).map((entry, index) =>
+    ({...entry, group: "trajectory-" + index})) : [{group: 0, title: labels[0], action: showLoadedTable}];
+  if (source?.layout && !source.trajectory) {
+    phases.push({group: 0.5, title: "Specify domains", action: showDomainSpecification});
+  }
   let ready = true;
   singleColumnPhases.forEach(({kind, label, run}, index) => {
+    if (source?.trajectory && index === 0) return;
+    if (source?.trajectory?.inlineColumnPushdown && kind === "pushdown") return;
     const completed = new Map();
     history.forEach((step, stepIndex) => {
       if (step.kind === kind) completed.set(step.column, stepIndex);
@@ -93,14 +100,41 @@ function singlePhases() {
 
 function singleContinuation(group) {
   const next = singlePhases().find(phase => phase.group >= group && phase.pending && phase.action);
-  return next ? button("Continue to " + next.title[0].toLowerCase() + next.title.slice(1), next.action, "primary")
-    : button("View tuple arity reduction", showTupleReduction, "primary");
+  if (!next) return button("View tuple arity reduction", showTupleReduction, "primary");
+  const action = next.group === 1 ? () => runStep(next.column) : next.action;
+  return button("Continue to " + next.title[0].toLowerCase() + next.title.slice(1), action, "primary");
 }
 
 function showLoadedTable() {
   const original = history.find(step => !step.kind)?.before || table;
-  page(0, "Loaded table", "Review the input table for this run.");
-  screen.append(grid(original.name, original.columns, original.rows));
+  const loaded = (savedProject || draftProject).sources;
+  page(0, "Loaded tables", "Review the original CSV tables for this pipeline.", true);
+  renderSinglePhases(0);
+  renderOriginalTables(loaded.length ? loaded : [original]);
+}
+
+function renderOriginalTables(tables) {
+  const review = el("div", undefined, "layout-phase-review");
+  for (const item of tables) {
+    review.append(grid(item.dataset ? `${item.dataset} / ${item.name}` : item.name, item.columns, item.rows));
+  }
+  screen.append(review);
+}
+
+function renderSinglePhases(group, column) {
+  const phases = singlePhases();
+  const active = phases.findIndex(phase => phase.group === group &&
+    (column === undefined || phase.column === column));
+  renderPhases(phases.map(phase => phase.title), active,
+    new Map(phases.map((phase, position) => [position, phase.action])));
+}
+
+function showDomainSpecification() {
+  const original = history.find(step => !step.kind)?.before || table;
+  const loaded = (savedProject || draftProject).sources;
+  showDomainLayout(loaded.length ? loaded : [original], source.layout.pieces || [], {
+    mode: source.layout.mode, assignments: source.layout.assignments, output: original
+  });
 }
 
 function page(index, title, description, shared = false, column) {
@@ -108,11 +142,7 @@ function page(index, title, description, shared = false, column) {
   screen.classList.toggle("completeness-page", title === "Completeness");
   if (!shared) {
     if (table && (index !== 0 || title === "Loaded table")) {
-      const phases = singlePhases();
-      const active = phases.findIndex(phase => phase.group === index &&
-        (column === undefined || phase.column === column));
-      renderPhases(phases.map(phase => phase.title), active,
-        new Map(phases.map((phase, position) => [position, phase.action])));
+      renderSinglePhases(index, column);
     } else renderPhases(labels, index, new Map());
     if (table && index > 0) checkpointProject({
       mode: "single", table, source, selection, activePattern, viewing,
@@ -188,6 +218,12 @@ function originalValue(id, kind) {
     if (index >= 0) return step.before.rows[index].map(value => originalValue(value, "value") ?? value).join(" | ");
     return undefined;
   }
+  if (source?.trajectory) {
+    for (const mapping of source.trajectory.maps) {
+      const entry = mapping.entries.find(([, identifier]) => identifier === id);
+      if (entry) return entry[0];
+    }
+  }
   const column = Number(/^C(\d+)-/.exec(id)?.[1]) - 1;
   const step = history.find(item => !item.kind && item.column === column);
   if (step) return [...step.mapping].find(([, identifier]) => identifier === id)?.[0];
@@ -206,6 +242,7 @@ function grid(title, columns, rows, options = {}) {
   columns.forEach((name, column) => {
     const cell = el("th");
     cell.scope = "col";
+    if (column === options.selectedColumn) cell.classList.add("selected");
     if (options.select) cell.append(selectButton(name, {kind: "column", column}, "Select column " + name));
     else cell.textContent = name;
     head.append(cell);
@@ -222,6 +259,7 @@ function grid(title, columns, rows, options = {}) {
     }
     values.forEach((value, column) => {
       const cell = line.insertCell();
+      if (column === options.selectedColumn) cell.classList.add("selected");
       if (columns[column] === "notes") cell.classList.add("table-note");
       const display = value === "" ? "(empty)" : value;
       if (options.select) {
@@ -229,10 +267,11 @@ function grid(title, columns, rows, options = {}) {
           "Select cell " + columns[column] + ", row " + (row + 1) + ", " + display));
         if (selection?.kind === "column" && selection.column === column) cell.className = "selected";
         if (selection?.kind === "row" && selection.row === row) cell.className = "selected";
-      } else if (column === options.linkColumn) {
-        const key = options.keys[row];
+      } else if (column === options.linkColumn || options.linkKeys?.has(column)) {
+        const key = options.linkKeys?.get(column)?.[row] ?? options.keys?.[row];
         const link = button(display, () => options.link(key));
         link.dataset.link = key;
+        link.setAttribute("aria-pressed", "false");
         cell.className = "selected";
         cell.append(link);
       } else {
@@ -304,6 +343,7 @@ function stageCsvFiles(files = [], openPicker = false) {
     const [first, ...rest] = file.rows;
     return {
       name: file.name.trim(),
+      dataset: file.dataset?.trim() || "",
       columns: file.hasHeader ? first : first.map((_, index) => "Column " + (index + 1)),
       rows: file.hasHeader ? rest : file.rows
     };
@@ -311,9 +351,9 @@ function stageCsvFiles(files = [], openPicker = false) {
 
   const load = button("Load tables", () => {
     const candidates = files.map(asTable);
-    const names = candidates.map(item => item.name);
-    if (names.some(name => !name) || new Set(names).size !== names.length) {
-      message.textContent = "Give each table a distinct, non-empty name.";
+    const keys = candidates.map(item => JSON.stringify([item.dataset, item.name]));
+    if (candidates.some(item => !item.name) || new Set(keys).size !== keys.length) {
+      message.textContent = "Give each table a non-empty name that is unique within its dataset.";
       return;
     }
     history = [];
@@ -322,17 +362,7 @@ function stageCsvFiles(files = [], openPicker = false) {
     exportProjectButton.hidden = false;
     if (!reviewingProject) (savedProject || draftProject).sources = candidates;
     document.querySelector("#progress").closest("nav").hidden = false;
-    if (candidates.length === 1) {
-      table = candidates[0];
-      if (table.name === files[0].defaultName) table = {...table, name: files[0].filename};
-      source = {name: table.name, filename: files[0].filename};
-      showSelect();
-    } else {
-      source = null;
-      table = null;
-      activePattern = null;
-      showSharedDomainWorkbench(candidates);
-    }
+    showTrajectoryCatalogue(candidates, files);
   }, "primary");
 
   function updateLoadButton() {
@@ -352,6 +382,16 @@ function stageCsvFiles(files = [], openPicker = false) {
       name.value = file.name;
       name.addEventListener("input", () => { file.name = name.value; });
       nameLabel.append(name);
+      const datasetLabel = el("label", "Dataset name", "field");
+      const dataset = el("input");
+      dataset.type = "text";
+      dataset.value = file.dataset || "";
+      dataset.placeholder = "Optional, e.g. uni_a";
+      dataset.addEventListener("input", () => {
+        file.dataset = dataset.value;
+        checkpointProject({mode: "load", files});
+      });
+      datasetLabel.append(dataset);
       const headerLabel = el("label");
       const header = el("input");
       header.type = "checkbox";
@@ -370,7 +410,7 @@ function stageCsvFiles(files = [], openPicker = false) {
         file.hasHeader = header.checked;
         updatePreview();
       });
-      pane.append(nameLabel, headerLabel, preview, button("Remove " + file.filename, () => {
+      pane.append(nameLabel, datasetLabel, headerLabel, preview, button("Remove " + file.filename, () => {
         files.splice(index, 1);
         refresh();
       }));
@@ -427,21 +467,10 @@ function valueColumns(steps = history) {
   return new Map(steps.filter(step => !step.kind).map(step => [step.column, "value"]));
 }
 
-function linksToHistory() {
-  const details = el("details", undefined, "step-history");
-  details.append(el("summary", "Step history · " + history.length));
-  [undefined, "pushdown", "identify-column", "tuple-reduction"].forEach((kind, phase) => {
-    const list = el("div", undefined, "actions");
-    history.forEach((step, i) => {
-      if (step.kind === kind) list.append(button(step.title || "Surfontologise cells in " + table.columns[step.column],
-        () => showResult(i)));
-    });
-    if (list.childElementCount) details.append(el("h3", fullPhases[phase]), list);
-  });
-  return details;
-}
-
 function showSelect() {
+  if (!selection && history.length === 0 && table.columns.length) {
+    selection = {kind: "column", column: 0};
+  }
   page(1, "Surfontologise column cells", "Select a column to surfontologise, or inspect a row or cell.", false,
     selection?.kind === "column" ? selection.column : undefined);
   const layout = el("div", undefined, "grid");
@@ -484,7 +513,7 @@ function showSelect() {
     selection = null;
     showLoad();
   }));
-  screen.append(layout, actions, linksToHistory());
+  screen.append(layout, actions);
 }
 
 function recordCellStep(column) {
@@ -540,8 +569,11 @@ function showResult(index) {
   page(1, "Inspect the cell result", "Click a value or identifier to trace its match across the tables.", false, column);
   const layout = el("div", undefined, "grid");
   function highlight(id) {
-    layout.querySelectorAll("[data-link]").forEach(node =>
-      node.classList.toggle("linked", node.dataset.link === id));
+    layout.querySelectorAll("[data-link]").forEach(node => {
+      const selected = node.dataset.link === id;
+      node.classList.toggle("linked", selected);
+      node.setAttribute("aria-pressed", String(selected));
+    });
   }
   const left = el("section", undefined, "pane");
   left.append(el("h2", "Before"), grid(before.name, before.columns, before.rows,
@@ -564,7 +596,7 @@ function showResult(index) {
     showSelect();
   }));
   actions.append(singleContinuation(1));
-  screen.append(layout, actions, linksToHistory());
+  screen.append(layout, actions);
 }
 
 function sourceColumnPath(name, column) {
@@ -591,15 +623,23 @@ function showColumnResult(step) {
   after.append(el("h2", "After"),
     grid("cells_in_columns", ["cells", "columns"], pushed.rows.map(([value]) => [value, step.id]),
       {originals: new Map([[0, "value"], [1, "column"]])}),
-    grid("columns · Reference objects", ["bie_ids"], mappings.map(([id]) => [id]),
+    grid("column_objects", ["column_objects"], mappings.map(([id]) => [id]),
       {originals: new Map([[0, "column"]])}),
-    grid("columns_values · Value mapping", ["bie_ids", "values"], mappings,
+    grid("column_objects_values", ["bie_ids", "values"], mappings,
       {originals: new Map([[0, "column"]])}));
+  if (source?.trajectory) {
+    if (mappings.length === table.columns.length) {
+      const ids = new Map([...previous, step].map(item => [item.column, item.id]));
+      after.append(grid("element_object_set_column", ["objects", "columns"], history.filter(item => item.kind === "pushdown")
+        .flatMap(item => item.rows.map(([value]) => [value, ids.get(item.column)])), {originals: new Map([[0, "value"], [1, "column"]])}));
+    }
+    appendTrajectoryCatalogueChanges(before, after, trajectoryDownstreamCatalogueChanges(source.trajectory, history, step, trajectoryPipelineName()));
+  }
   layout.append(before, after);
   const sourceTable = el("details");
   sourceTable.append(el("summary", "View source table"),
     grid(table.name, table.columns, table.rows, {originals: valueColumns()}));
-  screen.append(layout, singleContinuation(3), sourceTable, linksToHistory());
+  screen.append(layout, singleContinuation(3), sourceTable);
 }
 function recordPushdownStep(name, column) {
   const values = history.find(step => !step.kind && step.column === column);
@@ -621,11 +661,12 @@ function showPushdownResult(step) {
   if (previous.length) before.append(grid("cells_in_columns", columns, previous, relation));
   const after = el("section", undefined, "pane after");
   after.append(el("h2", "After"), grid("cells_in_columns", columns, [...previous, ...step.rows], relation));
+  if (source?.trajectory) appendTrajectoryCatalogueChanges(before, after, trajectoryDownstreamCatalogueChanges(source.trajectory, history, step, trajectoryPipelineName()));
   layout.append(before, after);
   const sourceTable = el("details");
   sourceTable.append(el("summary", "View source table"),
     grid(table.name, table.columns, table.rows, {originals: valueColumns()}));
-  screen.append(layout, singleContinuation(2), sourceTable, linksToHistory());
+  screen.append(layout, singleContinuation(2), sourceTable);
 }
 
 function showTupleReduction() {
@@ -639,7 +680,7 @@ function showTupleReduction() {
     button("Run tuple arity reduction", () => {
       recordTupleStep();
       showResult(history.length - 1);
-    }, "primary"), linksToHistory());
+    }, "primary"));
 }
 
 function recordTupleStep() {
@@ -658,19 +699,21 @@ function showTupleResult(step) {
     grid(step.before.name, step.before.columns, step.before.rows, {originals: valueColumns()}));
   const after = el("section", undefined, "pane after");
   after.append(el("h2", "After"),
-    grid(step.before.name + " · Tuples", ["tuples"], step.tuples, {originals: new Map([[0, "tuple"]])}),
+    grid(source?.trajectory ? step.before.name.replace(/\.csv$/i, "") + "_tuples" : step.before.name + " · Tuples", ["tuples"], step.tuples, {originals: new Map([[0, "tuple"]])}),
     grid("tuple_place_tuple_mapping", ["tuples", "objects", "places"], step.mapping,
       {originals: new Map([[0, "tuple"], [1, "value"]])}),
     grid("Places", ["Place", "Source column"], step.places));
+  if (source?.trajectory) {
+    const provenance = sourceProvenance(step, new Map(history.filter(item => item.kind === "identify-column").map(item => [item.column, item.id])),
+      new Map(history.filter(item => !item.kind).map(item => [item.column, item.domain])));
+    if (provenance) after.append(grid("object_source_provenance", ["tuples", "objects", "column_objects", "places", "domain_names",
+      "source_dataset", "source_table", "source_kind", "source_row", "source_column", "source_column_number", "source_value"], provenance));
+    appendTrajectoryCatalogueChanges(before, after, trajectoryDownstreamCatalogueChanges(source.trajectory, history, step, trajectoryPipelineName()));
+  }
   layout.append(before, after);
   const actions = el("div", undefined, "actions");
   actions.append(button("View completeness", () => showSingleCompleteness(step), "primary"));
-  actions.append(button("Review phase history", () => {
-    const details = screen.querySelector(".step-history");
-    details.open = true;
-    details.querySelector("summary").focus();
-  }));
-  screen.append(layout, actions, linksToHistory());
+  screen.append(layout, actions);
 }
 
 function catalogueTables(scope, finalTable, dataTables, domainNames, assignments) {
@@ -691,6 +734,50 @@ function catalogueTables(scope, finalTable, dataTables, domainNames, assignments
 function inventoryTable(rows) {
   return grid("inventory", ["carrier_kinds", "table_kinds", "carrier_names", "statuses",
     "input_from_transformations", "last_shown_on", "notes"], rows);
+}
+
+function layoutInventory(layout, outputName) {
+  if (!layout) return [];
+  const describeInput = item => `${item.dataset ? `Dataset: ${item.dataset}. ` : ""}${item.rows} rows · Columns: ${item.columns.join(", ")}.`;
+  if (layout.mode === "kept") {
+    const input = layout.tables[0];
+    return [["transformation", "", "Keep table as is", "", "load", "surfontologise_column_cells",
+      `${input.name} continued with its original rows and columns. ${describeInput(input)}`]];
+  }
+  return [
+    ...layout.tables.map(item => ["table", "source table", item.name, "retired", "load", "recompose",
+      `${describeInput(item)} Selected pieces feed ${outputName}.`]),
+    ["transformation", "", "Recompose", "", "specify_domains", "surfontologise_column_cells",
+      `Produced ${outputName} with ${layout.outputRows} rows. Pieces match left to right within each source row. Single values repeat alongside wider pieces.`],
+    ...layout.assignments.map(({domain, selection}) => ["domain assignment", "", domain, "", "specify_domains", "recompose", selection])
+  ];
+}
+
+function sourceProvenance(step, columnIds, domainsByColumn) {
+  const layout = source?.layout;
+  const original = history.find(item => !item.kind)?.before;
+  const loaded = (savedProject || draftProject).sources;
+  if (!layout || !original) return null;
+  let origins;
+  if (source?.trajectory) {
+    origins = source.trajectory.tables[0].rows.map(row => row.map(cell => cell.origin));
+  } else if (layout.mode === "kept") {
+    const input = loaded[0] || original;
+    origins = original.rows.map((row, rowIndex) => row.map((value, column) => ({
+      dataset: input.dataset || "", table: input.name, kind: "cell", sourceRow: String(rowIndex + 1),
+      sourceColumn: original.columns[column], columnNumber: String(column + 1), value
+    })));
+  } else if (layout.pieces?.length && loaded.length) {
+    const composed = composeDomainLayout(loaded, layout.pieces);
+    if (JSON.stringify([composed.columns, composed.rows]) !== JSON.stringify([original.columns, original.rows])) return null;
+    origins = composed.origins;
+  }
+  if (!origins || origins.length !== step.tuples.length) return null;
+  return origins.flatMap((row, index) => row.map((origin, column) => [
+    step.tuples[index][0], step.before.rows[index][column], columnIds.get(column), step.places[column][0],
+    domainsByColumn.get(column), origin.dataset, origin.table, origin.kind, origin.sourceRow,
+    origin.sourceColumn, origin.columnNumber, origin.value
+  ]));
 }
 
 function showSingleCompleteness(step) {
@@ -714,20 +801,30 @@ function showSingleCompleteness(step) {
   ];
   const usedNames = new Set(data.map(([name]) => name));
   const assignments = [];
-  const retired = [["table", "", sourceName, "retired", "surfontologise_column_cells", "tuple_arity_reduction",
-    "The rows continue in " + finalTable + " and tuple_place_tuple_mapping."]];
+  const domainsByColumn = new Map();
+  const layout = source?.layout;
+  const retired = [["table", layout?.mode === "kept" ? "source table" : "", sourceName, "retired",
+    layout?.mode === "recomposed" ? "recompose" : layout?.mode === "kept" ? "load" : "surfontologise_column_cells",
+    "tuple_arity_reduction", "The rows continue in " + finalTable + " and tuple_place_tuple_mapping."]];
   for (const item of history.filter(entry => !entry.kind)) {
     const name = step.before.columns[item.column];
     const unique = step.before.columns.indexOf(name) === step.before.columns.lastIndexOf(name);
-    const domain = unique ? name : name + " [" + (item.column + 1) + "]";
+    const domain = item.domain || (unique ? name : name + " [" + (item.column + 1) + "]");
     let mappingName = domain + "_values";
     while (usedNames.has(mappingName)) mappingName += "_values";
     usedNames.add(mappingName);
     assignments.push([sourceName, name, domain]);
-    data.push([mappingName, values, [...item.mapping].map(([value, id]) => [id, value]),
+    domainsByColumn.set(item.column, domain);
+    if (!source?.trajectory || !data.some(entry => entry[0] === domain + "_values")) data.push([mappingName, values, [...item.mapping].map(([value, id]) => [id, value]),
       "reference object-to-value mapping", "surfontologise_column_cells", ["value"]]);
     retired.push(["table", "reference objects", domain, "retired", "surfontologise_column_cells",
       "column_pushdown", "The objects continue in element_object_set_column. The value mapping is retained."]);
+  }
+  const provenance = sourceProvenance(step, columnIds, domainsByColumn);
+  if (provenance) {
+    data.push(["object_source_provenance", ["tuples", "objects", "column_objects", "places", "domain_names",
+      "source_dataset", "source_table", "source_kind", "source_row", "source_column", "source_column_number", "source_value"],
+      provenance, "reference source provenance", layout.mode === "kept" ? "load" : "specify_domains", ["tuple", "value", "column"]]);
   }
   const retained = (name, kind, phase) => ["table", kind, name, "retained", phase, "completeness", ""];
   const metadata = [
@@ -736,36 +833,58 @@ function showSingleCompleteness(step) {
     ["element_column_set_domain", "surfontologise_column_cells"]
   ];
   const inventory = [["transformation", "", "completeness", "", "", "", "Shows the final data tables and catalogue."],
+    ...(source?.trajectory ? trajectoryInventory(source.trajectory, sourceName) : layoutInventory(layout, sourceName)),
     ...metadata.map(([name, phase]) => retained(name, "", phase)),
     ...data.map(([name, , , kind, phase]) => retained(name, kind, phase)), ...retired];
+  const catalogue = source?.trajectory ? trajectoryCatalogueGrids(trajectoryCatalogueSnapshot(source.trajectory, source.trajectory.tables,
+    source.trajectory.steps, history, trajectoryPipelineName(), [...data.map(([name, columns]) => workbookTable(name, columns, [])), workbookTable("Places", ["Place", "Source column"], [])])) :
+    catalogueTables([savedProject?.name || basename + "_pipeline", basename + "_dataset"], finalTable, data, assignments.map(row => row[2]), assignments);
   screen.append(el("h2", "Data tables"),
     ...data.map(([name, columns, rows, , , kinds]) => grid(name, columns, rows, {
       originals: new Map(kinds.map((kind, column) => [column, kind]))
     })),
     grid("Places", ["Place", "Source column"], step.places),
     el("h2", "Catalogue"),
-    ...catalogueTables([savedProject?.name || basename + "_pipeline", basename + "_dataset"],
-      finalTable, data, assignments.map(row => row[2]), assignments),
+    ...catalogue,
     el("p", "The column-to-domain table records the domains used before tuple arity reduction."),
     el("h2", "Process"), inventoryTable(inventory));
-  screen.insertBefore(completenessGraph([...screen.querySelectorAll("table")].map(projectTable)),
-    screen.querySelector("h2"));
+  if (layout && !provenance) screen.append(el("p", "Source provenance is unavailable for this saved pipeline because exact source selections could not be reconstructed."));
+  addCompletenessGraph(screen, [...screen.querySelectorAll("table")].map(projectTable));
   addPatternAction(showSave);
-  screen.append(button("Start a new pipeline", startNewProject));
   screen.scrollIntoView({block: "start"});
 }
 
 function addPatternAction(action) {
   const toolbar = el("div", undefined, "pattern-toolbar");
   toolbar.append(button("Save pattern", action));
-  screen.prepend(toolbar);
+  const graph = screen.querySelector(".completeness-title .tuple-graph");
+  if (graph) graph.before(toolbar);
+  else screen.prepend(toolbar);
+}
+
+function addCompletenessGraph(parent, tables) {
+  let heading = parent.querySelector(".completeness-title");
+  if (!heading) {
+    const title = parent.querySelector("h1");
+    heading = el("div", undefined, "completeness-title");
+    title.replaceWith(heading);
+    heading.append(title);
+  }
+  heading.append(completenessGraph(tables));
+  heading.append(button("Download spreadsheet", () => {
+    if (!reviewingProject) captureProject();
+    const project = savedProject || draftProject;
+    downloadTrajectoryWorkbook(project, tables, reviewingProject ? project.checkpoint?.source?.trajectory : source?.trajectory,
+      reviewingProject ? project.checkpoint?.history : history);
+  }));
 }
 
 function showSave(configuration) {
+  const trajectory = configuration?.operation === trajectoryWorkflow || Boolean(source?.trajectory && !configuration);
   const shared = configuration?.operation === sharedWorkflow;
-  const settings = configuration || {
+  const settings = configuration || (trajectory ? trajectoryPatternConfig(source.trajectory) : {
     operation: fullWorkflow, domain: "own", matching: "exact", phases: [...fullPhases, "Completeness"], columnScope: "all"
-  };
+  });
   const dialog = document.querySelector("#save-pattern-dialog");
   const holder = document.querySelector("#save-pattern-form");
   const form = el("form");
@@ -779,13 +898,13 @@ function showSave(configuration) {
     form.append(label);
     return input;
   }
-  const name = field("Pattern name", shared ? "Multi-table transformation"
+  const name = field("Pattern name", trajectory ? "Domain transformation" : shared ? "Multi-table transformation"
     : source?.name === "salary.csv" ? "University B transformation" : "Table transformation");
   const applies = field("Applies when",
-    shared ? "The input tables share the named columns used by these domains."
+    trajectory ? "The input tables have the same ordered column structure. The recorded domain and name-pushdown decisions apply." : shared ? "The input tables share the named columns used by these domains."
       : "Every column of a CSV should be identified, pushed down, and represented as a place in a tuple.", true);
   const check = field("Output check",
-    "One tuple per input row and one tuple-place mapping per input cell.", true);
+    trajectory ? "One tuple per final unified row, with a mapping and provenance record for each place." : "One tuple per input row and one tuple-place mapping per input cell.", true);
   const error = el("p");
   error.setAttribute("role", "alert");
   const save = el("button", "Save pattern", "primary");
@@ -796,7 +915,7 @@ function showSave(configuration) {
   const phases = el("ul");
   phases.append(...settings.phases.map(phase => el("li", phase)));
   form.append(phases);
-  form.append(el("p", shared ? "On reuse · Apply the saved domains and matching rules to tables with the same names and columns."
+  form.append(el("p", trajectory ? "On reuse · Apply the saved domain declarations and name-pushdown choices, generating fresh identifiers and a new trajectory." : shared ? "On reuse · Apply the saved domains and matching rules to tables with the same names and columns."
     : "On reuse · Run each phase on all columns of a fresh CSV."),
     el("p", "Repository · " + (patterns.length || "Empty")), error, actions);
   form.addEventListener("submit", event => {
@@ -830,13 +949,15 @@ function openLibrary() {
   list.replaceChildren();
   if (storageError) list.append(el("p", storageError));
   const apply = applySharedPattern;
-  const matchingPatterns = patterns.filter(pattern => (pattern.operation === sharedWorkflow) === Boolean(apply));
+  const matchingPatterns = patterns.filter(pattern => apply?.trajectory
+    ? pattern.operation === trajectoryWorkflow || (apply.singleTable && pattern.operation === fullWorkflow)
+    : pattern.operation !== trajectoryWorkflow && (pattern.operation === sharedWorkflow) === Boolean(apply));
   if (!matchingPatterns.length) list.append(el("p", "No saved patterns for this workflow yet."));
   for (const pattern of matchingPatterns) {
     const item = el("article");
     item.append(el("h3", pattern.name), el("p", pattern.applies));
     if (pattern.operation === fullWorkflow) item.append(el("p", [...fullPhases, "Completeness"].join(" → ")));
-    if (pattern.operation === sharedWorkflow) item.append(el("p", pattern.phases.join(" → ")));
+    if (pattern.operation === sharedWorkflow || pattern.operation === trajectoryWorkflow) item.append(el("p", pattern.phases.join(" → ")));
     const error = el("p");
     error.setAttribute("role", "alert");
     item.append(
@@ -1461,8 +1582,7 @@ function showSharedDomainWorkbench(tables, restored) {
           el("h2", "Catalogue"), ...completenessCatalogue(item, dataTables),
           el("p", "The column-to-domain table records the membership established at Union, before tuple arity reduction."),
           el("h2", "Process"), completenessInventory(item, dataTables));
-        const graph = completenessGraph([...screen.querySelectorAll("table")].map(projectTable));
-        screen.insertBefore(graph, screen.querySelector("h2"));
+        addCompletenessGraph(screen, [...screen.querySelectorAll("table")].map(projectTable));
         addPatternAction(() => showSave({
           operation: sharedWorkflow,
           phases: ["Specify domains", ...domains.map(domain => "Surfontologise " + domain.name),
@@ -1474,9 +1594,6 @@ function showSharedDomainWorkbench(tables, restored) {
               ({table: tables[tableIndex].name, column: tables[tableIndex].columns[column]}))
           }))
         }));
-        const actions = el("div", undefined, "actions shared-navigation");
-        actions.append(button("Start a new pipeline", startNewProject));
-        screen.append(actions);
         saveSharedStep("tuple", item, departments, objects, links, true, true);
         screen.scrollIntoView({block: "start"});
       };
@@ -1499,7 +1616,7 @@ function showSharedDomainWorkbench(tables, restored) {
   } else cataloguePage();
 }
 
-const projectPrefix = "unification-studio-project:";
+const projectPrefix = "unification-studio-domain-layout-project:";
 const projectStatus = document.querySelector("#project-status");
 const exportProjectButton = document.querySelector("#export-project");
 const openProjectButton = document.querySelector("#open-project");
@@ -1600,7 +1717,7 @@ function completenessGraph(tables) {
   });
   controls.append(label, focus, clear, zoomOut, zoomReadout, zoomIn, reset);
   dialog.append(heading, controls, summary,
-    el("p", "Drag to pan. Select a node to highlight its links and connected objects."), selectionStatus, host);
+    el("p", "Drag to pan. Select a table to highlight its rows and field values. Select a value or object to highlight the rows and tables containing it."), selectionStatus, host);
   container.append(button("Open completeness graph", () => {
     dialog.showModal();
     if (!host.firstChild) draw();
@@ -1666,17 +1783,40 @@ function completenessGraph(tables) {
     suppressClick = false;
   }, true);
 
+  function connectedEdges(edges, id) {
+    if (id === undefined) return [];
+    const rows = new Set();
+    const type = JSON.parse(id)[0];
+    if (type === "table") {
+      for (const edge of edges) {
+        if (edge.from === id && edge.role === "row") rows.add(edge.to);
+      }
+    }
+    const containingRows = new Set();
+    if (type !== "row") {
+      for (const edge of edges) {
+        if (edge.to !== id) continue;
+        const [kind, heading] = JSON.parse(edge.from);
+        if (kind === "row") {
+          containingRows.add(edge.from);
+          if (heading === "object_source_provenance") rows.add(edge.from);
+        }
+      }
+    }
+    return edges.filter(edge => edge.from === id || edge.to === id || rows.has(edge.from) ||
+      (edge.role === "row" && containingRows.has(edge.to)));
+  }
+
   function highlightNode(id) {
     if (!currentGraph) return;
     selectedNode = id;
     const connected = new Set(id === undefined ? [] : [id]);
-    let linkCount = 0;
+    const highlighted = new Set(connectedEdges(currentGraph.edges, id));
     for (const edge of currentGraph.edges) {
-      const incident = id !== undefined && (edge.from === id || edge.to === id);
+      const incident = highlighted.has(edge);
       if (incident) {
         connected.add(edge.from);
         connected.add(edge.to);
-        linkCount++;
       }
       edge.element.classList.toggle("graph-highlight", incident);
     }
@@ -1691,7 +1831,7 @@ function completenessGraph(tables) {
     focus.disabled = id === undefined;
     focus.textContent = focused ? "Show full graph" : "Show only connections";
     selectionStatus.textContent = id === undefined ? "" : currentGraph.nodes.get(id).label + " · " +
-      linkCount + " links · " + (connected.size - 1) + " connected nodes";
+      highlighted.size + " links · " + (connected.size - 1) + " connected nodes";
   }
 
   function selectGraphNode(id) {
@@ -1727,6 +1867,27 @@ function completenessGraph(tables) {
       type = "pipeline";
     } else if (field === "dataset_names") {
       type = "dataset";
+    } else if (table.heading === "object_source_provenance" && field.startsWith("source_")) {
+      const sourceField = name => row[table.headings.indexOf(name)];
+      const dataset = sourceField("source_dataset");
+      const sourceTable = sourceField("source_table");
+      const sourcePrefix = [dataset, sourceTable].filter(Boolean).join(" / ");
+      if (field === "source_dataset") {
+        type = "dataset";
+        label = value ? "Dataset: " + value : "Unnamed dataset";
+      } else if (field === "source_table") {
+        type = "original-table";
+        key = JSON.stringify([dataset, value]);
+        label = "Source table: " + sourcePrefix;
+      } else if (field === "source_kind") {
+        label = "Source: " + value;
+      } else if (field === "source_row" || field === "source_column" || field === "source_column_number") {
+        key = JSON.stringify([dataset, sourceTable, value]);
+        label = value ? sourcePrefix + " · " + field.slice(7).replaceAll("_", " ") + " " + value : "Not applicable";
+      } else if (field === "source_value") {
+        key = JSON.stringify([sourceField("domain_names"), value]);
+        label = "Original value: " + value;
+      }
     } else if (field === "domain_names") {
       type = "domain";
     } else if (field === "table_names" || (field === "carrier_names" && row[0] === "table")) {
@@ -1774,7 +1935,7 @@ function completenessGraph(tables) {
     }
     for (const key of tableNodes.keys()) valueNodes.delete(key);
     if (focused) {
-      edges = edges.filter(edge => edge.from === selectedNode || edge.to === selectedNode);
+      edges = connectedEdges(edges, selectedNode);
       const visible = new Set([selectedNode, ...edges.flatMap(edge => [edge.from, edge.to])]);
       tableNodes = new Map([...tableNodes].filter(([id]) => visible.has(id)));
       rowNodes = rowNodes.filter(node => visible.has(node.id));
@@ -1881,7 +2042,7 @@ function projectTable(node) {
 
 function captureProject() {
   if (reviewingProject || !screen.querySelector("h1") ||
-      screen.querySelector(".project-review, .shared-review")) return;
+      screen.querySelector(".project-review, .shared-review, .layout-phase-review")) return;
   const project = savedProject || draftProject;
   const tables = [...screen.querySelectorAll("table")];
   const heading = screen.querySelector("h1").textContent;
@@ -1935,7 +2096,7 @@ function validProject(project) {
         section.tables.every(tableData)));
 }
 
-function startNewProject() {
+function resetProject() {
   savedProject = undefined;
   draftProject = {sources: [], phases: []};
   reviewingProject = false;
@@ -1944,10 +2105,46 @@ function startNewProject() {
   history = [];
   selection = null;
   activePattern = null;
+  checkpointChanged = false;
   projectStatus.textContent = "";
   exportProjectButton.hidden = true;
   showLoad();
 }
+
+const newProjectDialog = document.querySelector("#new-project-dialog");
+const newProjectName = document.querySelector("#new-project-name");
+const newProjectError = document.querySelector("#new-project-error");
+
+function startNewProject() {
+  if (!savedProject && !draftProject.sources.length && !draftProject.checkpoint?.files?.length) {
+    resetProject();
+    return;
+  }
+  newProjectError.textContent = "";
+  newProjectName.value = savedProject?.name || "";
+  newProjectName.closest("label").hidden = Boolean(savedProject);
+  newProjectDialog.showModal();
+}
+
+document.querySelector("#new-project").addEventListener("click", startNewProject);
+document.querySelector("#save-and-new").addEventListener("click", () => {
+  if (!savedProject) {
+    const name = newProjectName.value.trim();
+    if (!name) {
+      newProjectError.textContent = "Enter a pipeline name.";
+      newProjectName.focus();
+      return;
+    }
+    nameDraft(name);
+  }
+  downloadProject();
+  newProjectDialog.close();
+  resetProject();
+});
+document.querySelector("#skip-and-new").addEventListener("click", () => {
+  newProjectDialog.close();
+  resetProject();
+});
 
 function viewProject(project) {
   if (!validProject(project)) throw Error("Choose a valid Unification Studio pipeline file.");
@@ -1975,20 +2172,25 @@ function viewProject(project) {
       for (const section of phase.sections) {
         const pane = el("section", undefined, section.label?.startsWith("After") ? "pane after" : "pane");
         if (section.label) pane.append(el("h2", section.label));
+        const collapseCatalogue = !["Completeness", "Build catalogue", "Specify domains"].includes(phase.heading);
+        const catalogue = [];
         for (const item of section.tables) {
           const values = new Map(item.originals.filter(Array.isArray).map(([row, column, value]) => [row + ":" + column, value]));
-          pane.append(grid(item.heading, item.headings, item.rows, {
+          const rendered = grid(item.heading, item.headings, item.rows, {
             originals: new Map(item.headings.map((_, column) => [column, "value"])),
             resolveOriginal: (_, row, column) => values.get(row + ":" + column)
-          }));
+          });
+          if (collapseCatalogue && ["pipelines", "datasets", "tables", "columns", "domains", "element_column_set_domain"].includes(item.heading)) catalogue.push(rendered);
+          else pane.append(rendered);
         }
+        if (catalogue.length) pane.append(trajectoryCatalogueDetails(section.label?.startsWith("After") ? "Catalogue after" : "Catalogue before", catalogue));
         comparison.append(pane);
       }
       review.append(comparison);
       for (const graph of phase.graphs || []) {
         if (graph?.kind === "completeness" && Array.isArray(graph.tables) && graph.tables.every(item =>
           item && Array.isArray(item.headings) && Array.isArray(item.rows) && Array.isArray(item.originals))) {
-          review.append(completenessGraph(graph.tables));
+          addCompletenessGraph(review, graph.tables);
         }
       }
     } else {
@@ -1997,7 +2199,6 @@ function viewProject(project) {
     }
     const actions = el("div", undefined, "actions");
     if (project.checkpoint) actions.append(button("Resume pipeline", () => resumeProject(project), "primary"));
-    actions.append(button("Start a new pipeline", startNewProject));
     review.append(actions);
     screen.append(review);
     renderPhases(names, index, new Map(names.map((_, i) => [i, () => show(i)])));
@@ -2017,7 +2218,13 @@ function resumeProject(project) {
     if (state.mode === "load") stageCsvFiles(state.files);
     else {
       document.querySelector("#progress").closest("nav").hidden = false;
-      if (state.mode === "shared") showSharedDomainWorkbench(state.tables, state);
+      if (state.mode === "domain-layout") showDomainLayout(state.tables, state.pieces, null, state.files, state.cellOnly);
+      else if (state.mode === "trajectory-catalogue") showTrajectoryCatalogue(state.tables, state.files, state.pieces, state.loadOnly);
+      else if (state.mode === "trajectory") {
+        if (state.resultIndex !== undefined) showTrajectoryResult(state.state, state.resultIndex);
+        else showTrajectoryStage(state.state);
+      }
+      else if (state.mode === "shared") showSharedDomainWorkbench(state.tables, state);
       else if (state.mode === "single") {
         ({table, source, selection, activePattern, viewing} = state);
         history = state.history.map(step => step.valueMapping
@@ -2128,6 +2335,7 @@ projectFile.addEventListener("change", async () => {
 function downloadProject() {
   if (!savedProject) return;
   if (!reviewingProject) captureProject();
+  if (screen.querySelector(".layout-phase-review")) writeProject();
   const url = URL.createObjectURL(new Blob([JSON.stringify(savedProject, null, 2)], {type: "application/json"}));
   const link = el("a");
   link.href = url;
