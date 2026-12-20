@@ -67,6 +67,7 @@ th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); white-space: pr
 td.table-note { width: 32em; min-width: 24em; max-width: 34em; white-space: pre-wrap; overflow-wrap: anywhere }
 .completeness-page .project-review .grid { grid-template-columns: minmax(0, 1fr) }
 .completeness-page .project-review .grid > .pane { padding: 0; border: 0; background: transparent }
+.project-review .inventory-pane { grid-column: 1 / -1 }
 .completeness-page table { width: 100%; min-width: 0; table-layout: auto }
 .completeness-page thead th { position: sticky; top: 0; z-index: 1; background: #eef3ef; box-shadow: 0 1px 0 var(--line) }
 .completeness-page :is(th, td) { white-space: pre-wrap; overflow-wrap: anywhere }
@@ -162,3 +163,44 @@ article { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px
 .layout-tools [role="status"] { flex-basis: 100%; margin: 0; font-size: .85rem }
 .layout-preview { margin-bottom: 1rem }
 @media (max-width: 950px) { .domain-layout { grid-template-columns: minmax(0, 1fr) } .layout-tools { position: static } }
+.trajectory-designer .pattern-entry { border-bottom: 1px solid var(--line); padding: .8rem 0 }
+.trajectory-designer .pattern-entry:last-child { border-bottom: 0 }
+.trajectory-plan { padding-left: 1.5rem; }
+.trajectory-plan-row { padding: .7rem .4rem; border-bottom: 1px solid var(--line); }
+.trajectory-plan-row > span { font-weight: 650; }
+.trajectory-plan-row > .actions { margin: .35rem 0 0; gap: .4rem; }
+.trajectory-plan-row > .actions button { padding: .25rem .5rem; font-size: .85rem; }
+.trajectory-plan-row.fixed-phase { color: var(--muted); }
+.trajectory-plan-row.fixed-phase small { display: block; }
+.trajectory-plan-summary { margin: 12px 0; }
+
+@page { size: A4 landscape; margin: 12mm }
+@media print {
+  body { background: white; color: black; font-size: 10pt }
+  header { background: white; color: black; padding: 0 0 8pt; border-bottom: 1px solid #aab7ae }
+  header button, .workflow-sidebar, #screen button:not(table button):not(.layout-name-control),
+  .actions, .pattern-toolbar, .tuple-graph, .table-display-toggle, .layout-tools,
+  .trajectory-plan-summary, dialog { display: none !important }
+  main { display: block; width: 100%; max-width: none; margin: 0; padding: 8pt 0 0 }
+  #screen { width: 100%; min-width: 0; max-width: none; padding: 0; border: 0; border-radius: 0 }
+  h1 { font-size: 22pt; letter-spacing: normal }
+  h2, h3, caption { break-after: avoid }
+  .grid, .domain-layout { display: block }
+  .pane { padding: 6pt 0; border: 0; background: white !important }
+  .table-scroll, .layout-phase-review, .project-review { overflow: visible; max-height: none; max-width: 100% }
+  .table-scroll { margin-bottom: 10pt; border: 0; border-radius: 0 }
+  #screen table { width: 100%; min-width: 0; max-width: 100%; table-layout: fixed; font-size: 9pt }
+  #screen :is(th, td) { padding: 4pt; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; vertical-align: top }
+  #screen td.table-note { width: auto; min-width: 0; max-width: none }
+  #screen .inventory-table th:nth-child(1) { width: 10% }
+  #screen .inventory-table th:nth-child(2) { width: 10% }
+  #screen .inventory-table th:nth-child(3) { width: 15% }
+  #screen .inventory-table th:nth-child(4) { width: 9% }
+  #screen .inventory-table th:nth-child(5) { width: 13% }
+  #screen .inventory-table th:nth-child(6) { width: 13% }
+  #screen .inventory-table th:nth-child(7) { width: 30% }
+  #screen thead { display: table-header-group }
+  #screen thead th { position: static; box-shadow: none }
+  #screen tr { break-inside: avoid }
+  #screen table button { display: inline; width: auto; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; white-space: inherit; overflow-wrap: inherit }
+}

@@ -1,22 +1,20 @@
-# Surface Ontologisation v2.0
+# Surface Ontologisation v2.4.2
 
-Open `index.html` in a browser or serve this directory as a static site. For GitHub Pages, publish these files together at the root of the chosen publishing folder. All assets use relative paths.
+The workbench is an experimental tool for exploring tabular transformation patterns, domain specification, alternative trajectories and their results.
 
-Add one or more CSVs and optionally name their datasets. Specify domains for the original cell values. Where a shared domain spans multiple columns in a table, the designer may unpivot those columns. Table and dataset names can also be pushed down into columns, with a domain and column name selected or created for each. Compatible tables can then be united. These structural transformations take place before any cell surfontologisation.
+[Open the public workbench](https://sdecesare.github.io/unification-studio/).
 
-Surfontologise cells by domain, with a separate before-and-after comparison for each column within its domain phase. Then perform column pushdown, column surfontologisation and tuple arity reduction. The sidebar gives access to completed phases. Changes to the catalogue appear in collapsible before-and-after sections at the bottom of their phase panels.
+Open `index.html` directly from disk or serve this directory as a static site. The app uses relative assets and runs in the browser without a build step or backend.
 
-Completeness includes the final data, full catalogue, inventory and source provenance, an interactive graph, and an Excel export with a worksheet for each executed phase. The identifiers are local demonstration identifiers.
+1. Name a pipeline and load one or more CSV tables. Dataset names and inferred column datatypes can be edited before loading.
+2. Specify domains as sets of source columns. Domains may be shared across tables.
+3. Design a trajectory using the supported micro-transformation patterns, with the standard sequence or an alternative order.
+4. Run the phases and inspect the input and output tables. The phase inventory records the catalogue rows added and retired.
+5. Review Completeness: active tables, full catalogue, provenance, inventory and interactive graph. Download a phase-by-phase Excel workbook or a portable pipeline file.
+6. Save and replay compatible transformation patterns using the browser-local pattern library.
 
-Name a pipeline to autosave it in the browser. Download a pipeline file to keep a portable copy. Open a saved pipeline to review or resume it. Browser-local patterns can record and replay the transformation choices for compatible CSV inputs.
+Version 2.4.2 follows the PF01, PF02 and PF04 presentation conventions for intermediate phases. It retains generic tuple places and the full catalogue in Completeness. The current PF02 interpretation requires a single prepared table with distinct final column domains before reference-column pushdown. The tool reports an applicability issue when that requirement is unmet.
 
-## Workflow differences between v1.0 and v2.0
+Generated identifiers are local demonstration identifiers. University A was evaluated end to end against the selected proforma contracts. The other university cases remain open for further conformance evaluation.
 
-| | v1.0 | v2.0 |
-| --- | --- | --- |
-| Domain specification | Cells, column headers, table names and dataset names may all be selected at the outset. | Initial domains are specified for cell values. Domains for pushed-down names are chosen during the corresponding transformation. |
-| Table preparation | Selected pieces are recomposed into a new table before column-by-column surfontologisation. | Explicit, optional unpivot, table-name pushdown, dataset-name pushdown and union transformations prepare the tables. |
-| Surfontologisation | Proceeds column by column after recomposition. | Takes place after structural transformation, grouped by domain while each column is shown separately. |
-| Evidence and review | Completeness, graph and source provenance. | Adds before-and-after catalogue changes, an inventory for each exported worksheet and phase-by-phase Excel export. |
-
-The version tags `v0.1`, `v0.1.1`, and `v1.0` preserve the earlier releases.
+Release history: v2.1 introduced direct column-domain specification, v2.2 composable trajectories, v2.3 the structured execution and evidence models, and v2.4 the proforma-aligned transformations. v2.4.1 and v2.4.2 refined the catalogue display, phase inventories and printing.
