@@ -253,7 +253,9 @@ function createTrajectoryWorkbook(sheets) {
   const files = [];
   const names = sheets.map((sheet, i) => {
     const prefix = i === sheets.length - 1 ? "T99 - " : `T${String(i + 1).padStart(2, "0")} - `;
-    return prefix + sheet.title.replace(/[\\/:*?\[\]]/g, " ").slice(0, 31 - prefix.length);
+    const title = sheet.title.replace(/^Surfontologise column cells – /, "Surfont cells ")
+      .replace(/^Surfontologise new column cells – /, "Surfont new cells ");
+    return prefix + title.replace(/[\\/:*?\[\]]/g, " ").slice(0, 31 - prefix.length);
   });
   files.push(["[Content_Types].xml", `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`]);
   files.push(["_rels/.rels", `<Relationships xmlns="${packageRel}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);

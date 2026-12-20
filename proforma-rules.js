@@ -1,7 +1,7 @@
 "use strict";
 
 const proformaVersion=4;
-const genericDomainNames=["tuples","objects","places","place1","place2","place3","place4","place5","place6"];
+const genericDomainNames=["tuples","objects","places"];
 const catalogueNames=["domains","pipelines","datasets","child_data_parent_dataset","tables","columns","element_column_set_domain","tuple_place_tuple_mapping","table_kinds","object_tables","object_columns","element_table_set_table_kind","surfontologisations","pushdowns","tuple_arity_reductions"];
 const isProformaState=state=>state?.conformanceVersion===proformaVersion;
 

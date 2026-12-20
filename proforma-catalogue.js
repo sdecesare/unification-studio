@@ -8,7 +8,7 @@ const catalogueSchemas={
   tables:["pipeline_names","dataset_paths","table_names","constructed_on","retired_on"],
   columns:["pipeline_names","dataset_paths","table_names","column_names","datatype_names","constructed_on","retired_on"],
   element_column_set_domain:["pipeline_names","dataset_paths","table_names","column_names","domain_names","constructed_on","retired_on"],
-  tuple_place_tuple_mapping:["tuples","objects","places","constructed_on","retired_on"],
+  tuple_place_tuple_mapping:["tuples","objects","places"],
   table_kinds:["table_kind_names","super_kind_names"],
   object_tables:["pipeline_names","dataset_paths","table_names","constructed_on","retired_on"],
   object_columns:["pipeline_names","dataset_paths","table_names","column_names","datatype_names","constructed_on","retired_on"],
@@ -18,7 +18,7 @@ const catalogueSchemas={
   tuple_arity_reductions:["pipeline_names","dataset_paths","table_names","tuple_table_names","mapping_table_names","constructed_on","retired_on"]
 };
 const catalogueKeyLengths={pipelines:1,datasets:2,child_data_parent_dataset:4,tables:3,columns:4,
-  element_column_set_domain:4,tuple_place_tuple_mapping:3,object_tables:3,object_columns:4,
+  element_column_set_domain:4,object_tables:3,object_columns:4,
   element_table_set_table_kind:4,surfontologisations:6,pushdowns:7,tuple_arity_reductions:5};
 const inventoryHeadings=["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"];
 const phaseSlug=title=>title.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/_$/,"");
@@ -53,7 +53,6 @@ function proformaLedger(state,pipeline,preparation=preparationRecords(state),dow
   function domain(name){
     if(!data.domains.some(row=>row[0]===name)){data.domains.push([name]);changed.set("domains",phase);}
   }
-  genericDomainNames.forEach(domain);
   data.table_kinds.push(["reference",""],["reference objects","reference"],["reference object-to-value mapping","reference"],["reference tuples","reference objects"]);
   put("pipelines",[pipeline]);
   const keyFor=(dataset,name)=>[pipeline,datasetPath(dataset),name];
@@ -74,14 +73,14 @@ function proformaLedger(state,pipeline,preparation=preparationRecords(state),dow
     }
     retire("object_tables",key);
     if(carrier.kind)retire("element_table_set_table_kind",[...key,carrier.kind]);
-    carrier.retired=phase;carriers.delete(byKey(dataset,name));
+    carrier.retired=carrier.lastShown=phase;carriers.delete(byKey(dataset,name));
   }
   function registerCarrier(dataset,name,fields,kind="",source=false,item={}){
     ensureDataset(dataset,item);
     const key=keyFor(dataset,name);
     let carrier=carriers.get(byKey(dataset,name));
     if(!carrier){
-      carrier={dataset,name,fields:[],kind,source,constructed:phase,retired:""};
+      carrier={dataset,name,fields:[],kind,source,constructed:phase,lastOutput:phase,lastShown:phase,retired:""};
       carriers.set(byKey(dataset,name),carrier);allCarriers.push(carrier);
       put("tables",key);
       put("child_data_parent_dataset",[pipeline,datasetPath(dataset),"table",name,++ordinal]);
@@ -120,11 +119,21 @@ function proformaLedger(state,pipeline,preparation=preparationRecords(state),dow
       const item=state.originals[piece.tableIndex];if(!item)continue;
       domain(piece.domain);put("element_column_set_domain",[...keyFor(trajectoryDatasetName(item),item.name),item.columns[piece.columnIndex],piece.domain]);
     }
+    // Domain assignment is metadata; the original data tables have not changed.
+    for(const carrier of carriers.values())if(carrier.source)carrier.lastShown=phase;
   }
   function reconcile(before,after){
     for(const item of before)if(!after.some(other=>trajectoryDatasetName(item)===trajectoryDatasetName(other)&&item.name===other.name))
       retireCarrier(trajectoryDatasetName(item),item.name);
-    for(const item of after)registerCarrier(trajectoryDatasetName(item),item.name,sourceFields(item),"",true,item);
+    for(const item of after){
+      const dataset=trajectoryDatasetName(item);
+      const prior=before.find(other=>trajectoryDatasetName(other)===dataset&&other.name===item.name);
+      const carrier=registerCarrier(dataset,item.name,sourceFields(item),"",true,item);
+      if(!prior||JSON.stringify([prior.columns,prior.rows])!==JSON.stringify([item.columns,item.rows])){
+        carrier.lastOutput=phase;
+        carrier.lastShown=phase;
+      }
+    }
   }
   for(const step of preparation){
     if(trajectoryStepSkipped(step))continue;
@@ -134,13 +143,16 @@ function proformaLedger(state,pipeline,preparation=preparationRecords(state),dow
       const ref=step.reference||referenceCarrier(state,step.domain);
       const target=step.before[step.target.tableIndex];
       const field=target.columns[step.target.column];
-      registerCarrier(ref.dataset,ref.name,[{name:ref.column,type:"bie-ids"}],"reference objects");
-      registerCarrier(ref.dataset,ref.mapping,[{name:"bie_ids",type:"bie-ids"},{name:"values",type:datatypeOf(target,step.target.column)}],"reference object-to-value mapping");
+      registerCarrier(ref.dataset,ref.name,[{name:ref.column,type:"bie-ids"}],"reference objects").lastOutput=phase;
+      registerCarrier(ref.dataset,ref.mapping,[{name:"bie_ids",type:"bie-ids"},{name:"values",type:datatypeOf(target,step.target.column)}],"reference object-to-value mapping").lastOutput=phase;
+      carriers.get(byKey(ref.dataset,ref.name)).lastShown=phase;
+      carriers.get(byKey(ref.dataset,ref.mapping)).lastShown=phase;
       put("surfontologisations",[...keyFor(trajectoryDatasetName(target),target.name),field.name,ref.name,ref.mapping]);
     }else if(step.kind==="columnPushdown"){
       const ref=step.reference||referenceCarrier(state,step.before[step.columnPushdown.tableIndex].columns[step.columnPushdown.column].domain);
       retireCarrier(ref.dataset,ref.name);
-      registerCarrier(referenceDataset(state),"cells_in_columns",[{name:"cells",type:"bie-ids"},{name:"columns",type:"string"}]);
+      const relation=registerCarrier(referenceDataset(state),"cells_in_columns",[{name:"cells",type:"bie-ids"},{name:"columns",type:"string"}]);
+      relation.lastOutput=relation.lastShown=phase;
       put("pushdowns",[...keyFor(ref.dataset,ref.name),ref.column,ref.name,ref.mapping,"cells_in_columns"]);
     }else reconcile(step.before,step.after);
   }
@@ -148,7 +160,8 @@ function proformaLedger(state,pipeline,preparation=preparationRecords(state),dow
     phase=proformaPhaseName(step);
     if(step.kind==="identify-columns"){
       const dataset=referenceDataset(state);
-      registerCarrier(dataset,"cells_in_columns",[{name:"cells",type:"bie-ids"},{name:"columns",type:"bie-ids"}]);
+      const relation=registerCarrier(dataset,"cells_in_columns",[{name:"cells",type:"bie-ids"},{name:"columns",type:"bie-ids"}]);
+      relation.lastOutput=relation.lastShown=phase;
       registerCarrier(dataset,"column_objects",[{name:"column_objects",type:"bie-ids"}],"reference objects");
       registerCarrier(dataset,"column_objects_values",[{name:"bie_ids",type:"bie-ids"},{name:"values",type:"string"}],"reference object-to-value mapping");
       put("surfontologisations",[...keyFor(dataset,"cells_in_columns"),"columns","column_objects","column_objects_values"]);
@@ -160,8 +173,9 @@ function proformaLedger(state,pipeline,preparation=preparationRecords(state),dow
       registerCarrier(referenceDataset(state),"object_source_provenance",[
         ...["tuples","objects","column_objects"].map(name=>({name,type:"bie-ids"})),
         ...["places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"].map(name=>({name,type:"string"}))]);
-      step.places.forEach(([place])=>domain(place));
-      step.mapping.forEach(row=>put("tuple_place_tuple_mapping",row));
+      genericDomainNames.forEach(domain);
+      data.tuple_place_tuple_mapping.push(...step.mapping);
+      changed.set("tuple_place_tuple_mapping",phase);
       put("tuple_arity_reductions",[...keyFor(dataset,item.name),name,"tuple_place_tuple_mapping"]);
     }
   }
@@ -201,14 +215,25 @@ function proformaInventory(ledger,phase,description,displayed=[],final=false,pre
     ledger.datasets.forEach(name=>rows.push(["dataset","",name,"loaded","","load",""]));
   }
   const shown=new Set(displayed);
+  const catalogueShownBefore=name=> {
+    if(phase==="load"||phase==="build_catalogue")return "none";
+    if(name==="pipelines"||name==="datasets")return "build_catalogue";
+    if((name==="domains"||name==="element_column_set_domain")&&phase!=="specify_domains")return "specify_domains";
+    if(name==="tuple_place_tuple_mapping"&&previousLedger?.tables.find(table=>table.heading===name)?.rows.length)return "tuple_arity_reduction";
+    return "none";
+  };
   for(const name of catalogueNames){
     const current=ledger.tables.find(table=>table.heading===name);
     const previous=previousLedger?.tables.find(table=>table.heading===name);
     let note=previous?catalogueChangeNote(name,previous,current):ledger.changed.get(name)===phase&&phase!=="load"?"Catalogue updated.":"";
     if(previous&&note&&!shown.has(name))note+=" Inventory only.";
     if(phase==="load")note=current.rows.length?"Loaded "+current.rows.length+(current.rows.length===1?" catalogue row.":" catalogue rows."):"No rows for this pipeline yet.";
+    // The inventory records the scope of this transformation. Unchanged
+    // catalogue tables continue to be available in the final catalogue.
+    if(!final&&previousLedger&&!note&&!shown.has(name)&&!['pipelines','datasets'].includes(name))continue;
+    const input=phase==="load"?"":final?ledger.changed.get(name):previous&&note?previousLedger.changed.get(name):phase==="build_catalogue"?"load":"";
     rows.push(["catalogue table","",name,phase==="load"?"loaded":"retained",
-      phase==="load"?"":"load",shown.has(name)?phase:"none",note]);
+      input||"",shown.has(name)?phase:catalogueShownBefore(name),note]);
   }
   const counts=new Map();
   ledger.carriers.forEach(carrier=>counts.set(carrier.name,(counts.get(carrier.name)||0)+1));
@@ -217,8 +242,12 @@ function proformaInventory(ledger,phase,description,displayed=[],final=false,pre
     const name=counts.get(carrier.name)>1?[carrier.dataset,carrier.name].filter(Boolean).join(" / "):carrier.name;
     const status=carrier.retired?"retired":phase==="load"?"loaded":carrier.constructed===phase?"constructed":"retained";
     const displayedName=[carrier.dataset,carrier.name].filter(Boolean).join(" / ");
-    const last=carrier.retired|| (final||shown.has(name)||shown.has(displayedName)?phase:"none");
-    rows.push(["table",carrier.kind||"",name,status,status==="loaded"?"":carrier.constructed,last,""]);
+    const isShown=shown.has(name)||shown.has(displayedName);
+    const prior=previousLedger?.carriers.find(item=>item.dataset===carrier.dataset&&item.name===carrier.name&&item.constructed===carrier.constructed);
+    const last=carrier.retired||(final||isShown?phase:carrier.lastShown||"none");
+    const input=status==="loaded"||status==="constructed"?"":final?carrier.lastOutput:
+      (isShown||carrier.retired===phase)?prior?.lastOutput||carrier.constructed:"";
+    rows.push(["table",carrier.kind||"",name,status,input,last,""]);
   }
   return workbookTable("inventory",inventoryHeadings,rows);
 }
@@ -338,6 +367,10 @@ function proformaCompletenessModel(step,run,project){
     "source_table","source_kind","source_row","source_column","source_column_number","source_value"],provenance,
     "reference source provenance","tuple_arity_reduction",["tuple","value","column"]]);
   const placeTable=workbookTable("column_to_generic_place_mapping",["generic_places","columns"],step.places);
+  // All fourteen catalogue components named in vocabulary v0.10 are
+  // presented, with the existing arity-reduction log as an app extension.
+  // Historical catalogue rows remain available, as required for retirement
+  // accounting; the graph and workbook share the same table collection.
   const catalogue=ledger.tables;
   const inventory=proformaInventory(ledger,"completeness","Shows every active data and catalogue table.",
     [...data.map(item=>item[0]),placeTable.heading,...catalogue.map(item=>item.heading)],true).rows;

@@ -146,7 +146,7 @@ function nextTrajectoryTitle(state) {
 
 function trajectoryDomainTitle(state, stage, domain) {
   const added = !state.structuralFirst && stage === "additional" && state.initialDomains?.includes(domain);
-  return "Surfontologise " + (added ? "new " + domain + " values" : domain);
+  return "Surfontologise " + (added ? "new " : "") + "column cells – " + domain;
 }
 
 function trajectoryPhaseGroups(state, includePending = false) {
