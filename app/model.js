@@ -130,6 +130,39 @@ function downstreamHistory(state) {
   return history;
 }
 
+// The run state for the phases after preparation, derived from a trajectory.
+function downstreamRun(state) {
+  const table=downstreamTable(state);
+  return {table,
+    source:{name:table.name,filename:table.name,trajectory:state,
+      layout:{mode:"trajectory",tables:state.originals.map(item=>({name:item.name,dataset:item.dataset,rows:item.rows.length,columns:item.columns})),
+        assignments:[],outputRows:table.rows.length}},
+    history:downstreamHistory(state),selection:null,activePattern:null};
+}
+
+// The readable value behind an identifier, for the given run.
+function resolveOriginalValue(run, id, kind) {
+  if (kind === "column") {
+    const step = run.history.find(item => item.kind === "identify-column" && item.id === id);
+    return step && run.table.columns[step.column];
+  }
+  if (kind === "tuple") {
+    const step = run.history.find(item => item.kind === "tuple-reduction");
+    const index = step?.tuples.findIndex(([tuple]) => tuple === id);
+    if (index >= 0) return step.before.rows[index].map(value => resolveOriginalValue(run, value, "value") ?? value).join(" | ");
+    return undefined;
+  }
+  if (run.source?.trajectory) {
+    for (const mapping of run.source.trajectory.maps) {
+      const entry = mapping.entries.find(([, identifier]) => identifier === id);
+      if (entry) return entry[0];
+    }
+  }
+  const column = Number(/^C(\d+)-/.exec(id)?.[1]) - 1;
+  const step = run.history.find(item => !item.kind && item.column === column);
+  if (step) return [...step.mapping].find(([, identifier]) => identifier === id)?.[0];
+}
+
 function legacySourceColumnPath(table,name,column) {
   return "/"+[table.name,name].map(encodeURIComponent).join("/")+
     (table.columns.indexOf(name)!==table.columns.lastIndexOf(name)?"#"+(column+1):"");

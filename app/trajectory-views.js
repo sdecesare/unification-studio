@@ -413,13 +413,7 @@ function trajectoryNameControl(names, label, inputLabel, explanation, defaultLab
 }
 
 function enterTrajectoryDownstream(state, runAll = false) {
-  session.run.table=downstreamTable(state);
-  session.run.source={name:session.run.table.name,filename:session.run.table.name,trajectory:state,
-    layout:{mode:"trajectory",tables:state.originals.map(item=>({name:item.name,dataset:item.dataset,rows:item.rows.length,columns:item.columns})),
-      assignments:[],outputRows:session.run.table.rows.length}};
-  session.run.history=downstreamHistory(state);
-  session.run.selection = null;
-  session.run.activePattern = null;
+  Object.assign(session.run, downstreamRun(state));
   if (runAll) runEntirePattern();
   else singlePhases().find(phase => phase.group >= 2 && phase.pending).action();
 }

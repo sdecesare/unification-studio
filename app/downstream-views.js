@@ -78,6 +78,13 @@ function valueColumns(steps = session.run.history) {
 }
 
 function runEntirePattern() {
+  const state = session.run.source?.trajectory;
+  if (isProformaState(state)) {
+    completeTrajectory(state);
+    session.run.history = downstreamHistory(state);
+    showResult(session.run.history.length - 1);
+    return;
+  }
   const completed = transformedColumns();
   for (const column of session.run.table.columns.keys()) {
     if (!completed.has(column)) recordCellStep(column);
@@ -227,6 +234,12 @@ function showTupleReduction() {
 }
 
 function recordTupleStep() {
+  const state = session.run.source?.trajectory;
+  if (isProformaState(state)) {
+    microPatterns.tupleReduction.execute(state);
+    session.run.history = downstreamHistory(state);
+    return;
+  }
   const places = session.run.table.columns.map((name, column) => ["place" + (column + 1), name]);
     const tuples = session.run.table.rows.map((_, row) => ["TUP-" + (row + 1)]);
     const mapping = session.run.table.rows.flatMap((row, index) => row.map((object, column) =>

@@ -2,8 +2,7 @@
 
 function recordAllColumnsStep(){
   const state=session.run.source.trajectory;
-  const step=proformaColumnIdentification(state);
-  addDownstreamRecord(session.run,step);
+  microPatterns.identifyColumns.execute(state);
   session.run.history=downstreamHistory(state);
 }
 function showColumnIdentification(){

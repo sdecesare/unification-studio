@@ -25,7 +25,8 @@ function inventoryTable(rows) {
 function showSingleCompleteness(step) {
   session.run.viewing = session.run.history.indexOf(step);
   page(5, "Completeness", "Review the final data tables, catalogue and process inventory.",false,undefined,"completeness");
-  const result=buildCompletenessModel(step,session.run,currentProject());
+  const views=completenessTableViews(step,session.run,currentProject());
+  const result=views?.result || buildCompletenessModel(step,session.run,currentProject());
   const {data,inventory,layout,provenance,basename,finalTable,assignments}=result;
   const catalogue=result.catalogue ? result.catalogue.map(item=>grid(item.heading,item.headings,item.rows,
     item.heading==="tuple_place_tuple_mapping"?{originals:new Map([[0,"tuple"],[1,"value"]])}:{})) :
@@ -36,7 +37,7 @@ function showSingleCompleteness(step) {
   const place=result.placeTable||{heading:"Places",headings:["Place","Source column"],rows:step.places};
   dataGrids.push(grid(place.heading,place.headings,place.rows));
   const inventoryGrid=inventoryTable(inventory);
-  const finalTables=[...dataGrids,...catalogue,inventoryGrid].map(node=>gridModels.get(node));
+  const finalTables=views ? views.tables : [...dataGrids,...catalogue,inventoryGrid].map(node=>gridModels.get(node));
   session.ui.completeness={tables:finalTables};
   screen.append(el("h2","Data tables"),...dataGrids,el("h2","Catalogue"),...catalogue,
     el("p","The column-to-domain table records the domains used before tuple arity reduction."),

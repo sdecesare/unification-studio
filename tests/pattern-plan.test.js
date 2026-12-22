@@ -72,3 +72,34 @@ test("a complete standard trajectory records one step per column for identificat
   assert.deepStrictEqual(plain(app.preparationRecords(state).map(record => [record.kind, Boolean(record.skipped)])),
     [["tableNames", true], ["identifyCells", false], ["identifyCells", false], ["columnPushdown", false], ["columnPushdown", false]]);
 });
+
+test("the final patterns run on the engine alone and each runs once", () => {
+  const state = start([table("t", ["a", "b"], [["1", "2"], ["1", "3"]])], [["d_a", "d_b"]]);
+  app.replayComposedPattern(state, {plan: standard, planRuns: {1: [skip]}});
+  const patterns = app.value("microPatterns");
+  assert.equal(patterns.identifyColumns.needed(state), true);
+  assert.equal(patterns.tupleReduction.needed(state), true);
+  app.completeTrajectory(state);
+  app.completeTrajectory(state);
+  assert.equal(patterns.identifyColumns.needed(state), false);
+  assert.equal(patterns.tupleReduction.needed(state), false);
+  const downstream = state.records.filter(record => record.scope === "downstream");
+  assert.deepStrictEqual(plain(downstream.map(record => record.kind)), ["identify-columns", "tuple-reduction"]);
+  const tuple = downstream[1];
+  assert.deepStrictEqual(plain(tuple.tuples), [["TUP-1"], ["TUP-2"]]);
+  assert.deepStrictEqual(plain(tuple.places), [["place1", "a"], ["place2", "b"]]);
+  assert.deepStrictEqual(plain(tuple.mapping), [["TUP-1", "C1-01", "place1"], ["TUP-1", "C2-01", "place2"],
+    ["TUP-2", "C1-01", "place1"], ["TUP-2", "C2-02", "place2"]]);
+});
+
+test("the run derived from a finished trajectory lists preparation and final steps in order", () => {
+  const state = start([table("t", ["a"], [["1"]])], [["d_a"]]);
+  app.replayComposedPattern(state, {plan: standard, planRuns: {1: [skip]}});
+  app.completeTrajectory(state);
+  const run = app.downstreamRun(state);
+  assert.deepStrictEqual(plain(run.table), {name: "t", columns: ["a"], rows: [["C1-01"]]});
+  assert.deepStrictEqual(plain(run.history.map(step => step.kind || "cells")),
+    ["cells", "pushdown", "identify-column", "identify-columns", "tuple-reduction"]);
+  assert.equal(app.resolveOriginalValue(run, "C1-01", "value"), "1");
+  assert.equal(app.resolveOriginalValue(run, "TUP-1", "tuple"), "1");
+});

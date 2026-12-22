@@ -2,7 +2,8 @@
 
 // Whole-pipeline tests over the example pipelines in tests/resources.
 //
-// Each case runs from the source CSVs to Completeness and checks two things:
+// Each case runs from the source CSVs to Completeness, using only the engine
+// and model files, and checks two things:
 //   1. Properties that must hold for any correct run (nothing is lost).
 //   2. That the output equals the stored expected output in tests/golden.
 //
@@ -15,7 +16,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {plain} = require("./helpers/app.js");
 const {examplePipelines} = require("./helpers/examples.js");
-const {runPipeline, evidence, mechanicalDecisions, skip} = require("./helpers/pipeline.js");
+const {runPipeline, runPipelineThroughViews, evidence, mechanicalDecisions, skip} = require("./helpers/pipeline.js");
 const {assertMatchesGolden, digest} = require("./helpers/golden.js");
 
 const examples = examplePipelines();
@@ -130,6 +131,21 @@ for (const item of examples) {
     });
   }
 }
+
+// The page reaches Completeness through the view files. It must produce
+// exactly what the engine produces on its own.
+for (const name of ["univ_a_pipeline", "univ_c_pipeline", "library_cdb1_pipeline"]) {
+  test("the view files and the engine alone agree on " + name, () => {
+    const input = {pipeline: name, tables: example(name).tables};
+    assert.deepStrictEqual(evidence(runPipelineThroughViews(input)), evidence(runPipeline(input)));
+  });
+}
+test("the view files and the engine alone agree on an unpivot scenario", () => {
+  const input = {...scenarios[0], tables: example(scenarios[0].pipeline).tables};
+  const viaViews = runPipelineThroughViews(input), viaEngine = runPipeline(input);
+  assert.deepStrictEqual(evidence(viaViews), evidence(viaEngine));
+  assert.deepStrictEqual(plain(viaViews.completeness), plain(viaEngine.completeness));
+});
 
 test("the mechanical decisions use one domain per column name and the standard trajectory", () => {
   const decisions = mechanicalDecisions([{columns: ["a", "b"]}, {columns: ["b", "c"]}]);

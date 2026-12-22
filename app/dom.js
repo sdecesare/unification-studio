@@ -69,25 +69,7 @@ function page(index, title, description, shared = false, column, route) {
 }
 
 function originalValue(id, kind) {
-  if (kind === "column") {
-    const step = session.run.history.find(item => item.kind === "identify-column" && item.id === id);
-    return step && session.run.table.columns[step.column];
-  }
-  if (kind === "tuple") {
-    const step = session.run.history.find(item => item.kind === "tuple-reduction");
-    const index = step?.tuples.findIndex(([tuple]) => tuple === id);
-    if (index >= 0) return step.before.rows[index].map(value => originalValue(value, "value") ?? value).join(" | ");
-    return undefined;
-  }
-  if (session.run.source?.trajectory) {
-    for (const mapping of session.run.source.trajectory.maps) {
-      const entry = mapping.entries.find(([, identifier]) => identifier === id);
-      if (entry) return entry[0];
-    }
-  }
-  const column = Number(/^C(\d+)-/.exec(id)?.[1]) - 1;
-  const step = session.run.history.find(item => !item.kind && item.column === column);
-  if (step) return [...step.mapping].find(([, identifier]) => identifier === id)?.[0];
+  return resolveOriginalValue(session.run, id, kind);
 }
 
 function grid(title, columns, rows, options = {}) {

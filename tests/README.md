@@ -23,16 +23,16 @@ The whole suite takes about two seconds.
 ## How the app is loaded
 
 The app is written as classic browser scripts that share one global scope.
-`helpers/app.js` reads the script list from `index.html` and runs the files in
+`helpers/app.js` reads the script list from `app/index.html` and runs the files in
 that order inside a Node context, the same way a browser would.
 
-- `loadEngine()` loads everything except `app.js` and `main.js`, with no page.
-  Use it for engine and model functions.
-- `loadApp()` loads everything except `main.js`, with a stand-in page
-  (`helpers/stand-in-dom.js`). Use it when a test must drive a pipeline to
-  Completeness, because the last two transformations currently live in view
-  files. The stand-in accepts any call and draws nothing, so these tests check
-  the data the app produces, not what it displays.
+- `loadEngine()` loads every file that only declares functions and constants,
+  with no page. A whole pipeline, up to the Completeness tables and the
+  workbook, runs this way.
+- `loadApp()` also loads `elements.js`, against a stand-in page
+  (`helpers/stand-in-dom.js`). Use it to drive a pipeline the way the page
+  does, through the view files. The stand-in accepts any call and draws
+  nothing, so such tests check the data produced, not what is displayed.
 
 Values returned from the app context belong to a different JavaScript realm.
 Pass them through `plain()` before comparing them with `assert.deepStrictEqual`.
@@ -41,11 +41,11 @@ Pass them through `plain()` before comparing them with `assert.deepStrictEqual`.
 
 | File | Covers |
 | --- | --- |
-| `loader.test.js` | The script list in `index.html`, and that only `app.js` and `main.js` need a page while loading |
+| `loader.test.js` | The script list in `index.html`, that only `elements.js` and `main.js` need a page while loading, and that the app starts |
 | `csv.test.js` | CSV parsing, including every example CSV |
 | `datatypes.test.js` | Type inference and conversion, and how inference compares with the examples' declared schemas |
 | `trajectory-engine.test.js` | Domain validation, unpivot, name pushdown, union, shared identifiers |
-| `pattern-plan.test.js` | Plan validation, advancing, replay, and each condition that blocks a trajectory |
+| `pattern-plan.test.js` | Plan validation, advancing, replay, each condition that blocks a trajectory, and the final patterns |
 | `ledger.test.js` | The catalogue ledger: registration, retyping, retirement, replay of a prefix |
 | `storage.test.js` | Validation of pipeline files and checkpoints; save and reread of a finished pipeline |
 | `workbook.test.js` | Column letters, escaping, typed cells, and the structure of the generated workbook |
@@ -53,7 +53,8 @@ Pass them through `plain()` before comparing them with `assert.deepStrictEqual`.
 
 ## Whole-pipeline tests
 
-`golden.test.js` runs each case from the source CSVs to Completeness and checks:
+`golden.test.js` runs each case from the source CSVs to Completeness, on the
+engine alone, and checks:
 
 1. **Properties that must hold for any correct run.** There is one tuple per
    final row, one tuple-place row and one provenance row per final cell, every
@@ -82,6 +83,9 @@ The stored output for a case has two parts:
   presentation changes. They are stored in full for the university cases
   (`*.sheets.json`) and as a short digest per worksheet for the others, so that
   a presentation-only change produces a reviewable diff.
+
+Four further tests drive the same pipelines through the view files and check
+that the result is identical to the engine's.
 
 The stored outputs record what the code does now. They have not been checked
 against the proforma contracts. Until the author confirms them, a passing run

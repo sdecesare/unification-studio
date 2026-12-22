@@ -104,3 +104,21 @@ function buildCompletenessModel(step,run,project) {
     [...data.map(([name,columns])=>workbookTable(name,columns,[])),workbookTable("Places",["Place","Source column"],[])]) : null;
   return {data,inventory,catalogue,layout,provenance,basename,finalTable,assignments};
 }
+
+// The Completeness tables as table views, for the page, the graph, the saved
+// pipeline and the workbook. Returns null for pipelines without a trajectory,
+// whose catalogue is still assembled by the view.
+function completenessTableViews(step, run, project) {
+  const result = buildCompletenessModel(step, run, project);
+  if (!result.catalogue) return null;
+  const view = (title, columns, rows, options = {}) =>
+    gridViewModel(title, columns, rows, options, (id, kind) => resolveOriginalValue(run, id, kind));
+  const data = result.data.map(([name, columns, rows, , , kinds]) =>
+    view(name, columns, rows, {originals: new Map(kinds.map((kind, column) => [column, kind]))}));
+  const place = result.placeTable || {heading: "Places", headings: ["Place", "Source column"], rows: step.places};
+  data.push(view(place.heading, place.headings, place.rows));
+  const catalogue = result.catalogue.map(item => view(item.heading, item.headings, item.rows,
+    item.heading === "tuple_place_tuple_mapping" ? {originals: new Map([[0, "tuple"], [1, "value"]])} : {}));
+  const inventory = view("inventory", inventoryHeadings, result.inventory);
+  return {result, tables: [...data, ...catalogue, inventory]};
+}

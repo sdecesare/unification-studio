@@ -37,11 +37,13 @@ const microPatterns = {
   },
   identifyColumns: {
     title: "Surfontologise columns",
-    description: "Assign identifiers to the final column objects."
+    description: "Assign identifiers to the final column objects.",
+    execute: state => executeColumnIdentification(state), needed: state => !downstreamRecord(state, "identify-columns")
   },
   tupleReduction: {
     title: "Tuple arity reduction",
-    description: "Assign tuple IDs and represent their places."
+    description: "Assign tuple IDs and represent their places.",
+    execute: state => executeTupleReduction(state), needed: state => !downstreamRecord(state, "tuple-reduction")
   },
   completeness: {
     title: "Completeness",
@@ -169,4 +171,38 @@ function replayComposedPattern(state, pattern) {
     } else definition.execute(state);
   }
   return undefined;
+}
+
+// The final patterns act on the single prepared table. They record their
+// result on the trajectory, like the preparation patterns.
+function downstreamRecord(state, kind) {
+  return ensureTransformationRecords(state).find(step => step.scope === "downstream" && step.kind === kind);
+}
+
+function addDownstreamStateRecord(state, step) {
+  const recorded = {...step, scope: "downstream"};
+  ensureTransformationRecords(state).push(recorded);
+  return recorded;
+}
+
+function executeColumnIdentification(state) {
+  return addDownstreamStateRecord(state, proformaColumnIdentification(state));
+}
+
+function executeTupleReduction(state) {
+  const table = downstreamTable(state);
+  const places = table.columns.map((name, column) => ["place" + (column + 1), name]);
+  const tuples = table.rows.map((_, row) => ["TUP-" + (row + 1)]);
+  const mapping = table.rows.flatMap((row, index) => row.map((object, column) =>
+    [tuples[index][0], object, places[column][0]]));
+  return addDownstreamStateRecord(state, {kind: "tuple-reduction", title: "Tuple arity reduction", before: table, places, tuples, mapping});
+}
+
+// Runs the final patterns that have not run yet, on a trajectory whose
+// preparation is complete.
+function completeTrajectory(state) {
+  for (const id of ["identifyColumns", "tupleReduction"]) {
+    if (microPatterns[id].needed(state)) microPatterns[id].execute(state);
+  }
+  return state;
 }

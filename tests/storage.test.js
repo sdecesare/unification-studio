@@ -42,9 +42,9 @@ test("checkpoints are validated by mode", () => {
 test("a finished pipeline survives being saved to text and read back", () => {
   const example = examplePipelines().find(item => item.pipeline === "univ_a_pipeline");
   const run = runPipeline(example);
-  const session = run.app.value("session");
-  const saved = {...session.project.saved, checkpoint: {mode: "single", table: session.run.table, source: session.run.source,
-    selection: null, activePattern: null, viewing: session.run.viewing, route: "completeness"}};
+  const saved = {...run.project, checkpoint: {mode: "single", table: run.run.table, source: run.run.source,
+    selection: null, activePattern: null, viewing: run.history.indexOf(run.tuple), route: "completeness"}};
+  run.app.value("session").ui.completeness = {tables: run.completeness};
   saved.phases = run.app.structuredPhaseSnapshots(saved);
   const reread = JSON.parse(JSON.stringify(saved));
   assert.equal(valid(reread), true);
@@ -52,4 +52,14 @@ test("a finished pipeline survives being saved to text and read back", () => {
   // The saved state alone is enough to rebuild the downstream history.
   const rebuilt = app.downstreamHistory(reread.checkpoint.source.trajectory);
   assert.deepStrictEqual(rebuilt.map(step => step.kind || "cells"), plain(run.history.map(step => step.kind || "cells")));
+});
+
+test("writeProject stores the pipeline under its id and reports storage failure", () => {
+  const stored = new Map();
+  const candidate = project({id: "abc"});
+  assert.equal(app.writeProject(candidate, {setItem: (key, value) => stored.set(key, value)}), true);
+  assert.deepStrictEqual([...stored.keys()], [app.value("projectPrefix") + "abc"]);
+  assert.equal(JSON.parse(stored.get(app.value("projectPrefix") + "abc")).name, "p");
+  assert.equal(typeof candidate.updatedAt, "string");
+  assert.equal(app.writeProject(candidate, {setItem() { throw Error("quota exceeded"); }}), false);
 });
