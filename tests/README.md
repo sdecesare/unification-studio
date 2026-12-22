@@ -6,7 +6,8 @@ still opens from `index.html`.
 
 ## Running
 
-Node 22 or later is the only requirement.
+Node 22 or later is the only requirement for these tests. The browser tests,
+described below, need Playwright installed.
 
 ```
 npm test
@@ -115,9 +116,48 @@ remove its `todo` option.
 
 Finding numbers refer to the code review of v2.4.3.
 
+## Browser tests
+
+`tests/browser/` holds a small set of journeys run in a real browser with
+Playwright. They open `app/index.html` straight from disk, so they also check
+that the app works without a server.
+
+Playwright is a development dependency. Install it once:
+
+```
+npm install
+npx playwright install chromium
+```
+
+then run:
+
+```
+npm run test:browser
+```
+
+The 14 journeys take about six seconds. They cover:
+
+| File | Journeys |
+| --- | --- |
+| `loading.spec.js` | The opening screen; a malformed CSV; the preview and column types; duplicate and reserved table names |
+| `single-table.spec.js` | University A from a CSV to Completeness; the phase list; identifiers and readable values; the graph |
+| `multi-table.spec.js` | University C with shared domains, table-name pushdown and union; a trajectory that stops at Union |
+| `saving.spec.js` | Autosave and resume after a reload; a downloaded pipeline file opened in a fresh browser; saving and replaying a pattern |
+
+The two full journeys compare what the page shows at Completeness with what the
+engine computes for the same inputs, and check that the downloaded workbook is
+byte-for-byte the workbook the engine builds. Every journey also fails if the
+page reports a script error.
+
+Keep this set small. Logic belongs in the engine tests, which are faster and do
+not break when wording changes. Controls are found by their accessible names and
+roles, so a journey needs updating when a button or heading is renamed. When a
+journey fails, `test-results/` holds a trace that can be opened with
+`npx playwright show-trace <path to trace.zip>`.
+
 ## Not covered yet
 
-- Anything drawn on the page. That needs a browser test layer.
+- Browsers other than Chromium.
 - Resuming pipelines saved by earlier releases. That needs one saved file from
   each release as a fixture.
 - The legacy workflows in `legacy-workflow.js`.

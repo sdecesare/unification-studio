@@ -4,9 +4,14 @@
   "description": "Development tooling only. The app itself has no build step and no dependencies.",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
-    "test:update-golden": "node tests/helpers/update-golden.js"
+    "test:update-golden": "node tests/helpers/update-golden.js",
+    "test:browser": "playwright test",
+    "test:all": "npm test && npm run test:browser"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }

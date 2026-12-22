@@ -25,8 +25,8 @@ Release history: v2.1 introduced direct column-domain specification, v2.2 compos
 | --- | --- |
 | `app/` | The app: `index.html`, `styles.css` and the scripts. This folder is what is published. |
 | `tests/` | The test suite, example pipelines and stored expected outputs. See `tests/README.md`. |
-| `.github/workflows/` | `tests.yml` runs the tests on every push and pull request. `pages.yml` publishes `app/`. |
-| `package.json` | Development commands only. The app has no dependencies. |
+| `.github/workflows/` | `tests.yml` runs the engine and browser tests on every push and pull request. `pages.yml` publishes `app/`. |
+| `package.json`, `playwright.config.js` | Development commands and test tooling only. The app has no dependencies. |
 
 The scripts in `app/` are classic browser scripts that share one global scope, loaded in the order `index.html` lists them. They are grouped as follows, and each group may use the groups above it.
 
@@ -48,7 +48,15 @@ A whole pipeline, from source tables to the Completeness tables and the workbook
 npm test
 ```
 
-runs the tests with Node 22 or later. Nothing needs installing.
+runs the engine tests with Node 22 or later. Nothing needs installing.
+
+```
+npm install
+npx playwright install chromium
+npm run test:browser
+```
+
+runs the browser tests. Playwright is a development dependency only; see `tests/README.md`.
 
 ## Publishing
 
