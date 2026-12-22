@@ -9,7 +9,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 const {standIn, memoryStorage} = require("./stand-in-dom.js");
 
-const root = path.join(__dirname, "..", "..");
+// The app lives in app/. Change this one line if it moves.
+const root = path.join(__dirname, "..", "..", "app");
 const scriptNames = [...fs.readFileSync(path.join(root, "index.html"), "utf8")
   .matchAll(/<script src="\.\/([^"]+)"/g)].map(match => match[1]);
 const compiled = new Map();

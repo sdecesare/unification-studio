@@ -12,7 +12,7 @@ test("every script listed in index.html exists", () => {
   for (const name of scriptNames) assert.ok(fs.existsSync(path.join(root, name)), name);
 });
 
-test("every script file in the repo root is listed in index.html", () => {
+test("every script file in app/ is listed in index.html", () => {
   const present = fs.readdirSync(root).filter(name => name.endsWith(".js")).sort();
   assert.deepStrictEqual(present, [...scriptNames].sort());
 });
