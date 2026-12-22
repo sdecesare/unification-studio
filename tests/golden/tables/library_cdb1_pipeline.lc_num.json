@@ -1,0 +1,315 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise i_no cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise c_letter cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise f_digit cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise s_digit cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise cuttering cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down i_no",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down c_letter",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down f_digit",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down s_digit",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down cuttering",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "lc_num_tuples",
+      "headings": ["lc_num_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"],
+        ["TUP-3"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C1-03","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C2-03","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"],
+        ["C3-03","COL-3"],
+        ["C4-01","COL-4"],
+        ["C4-02","COL-4"],
+        ["C4-03","COL-4"],
+        ["C5-01","COL-5"],
+        ["C5-02","COL-5"],
+        ["C5-03","COL-5"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"],
+        ["COL-5"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/library_cdb1/d_i_no/d_i_no"],
+        ["COL-2","/library_cdb1/d_c_letter/d_c_letter"],
+        ["COL-3","/library_cdb1/d_f_digit/d_f_digit"],
+        ["COL-4","/library_cdb1/d_s_digit/d_s_digit"],
+        ["COL-5","/library_cdb1/d_cuttering/d_cuttering"]
+      ]
+    },
+    {
+      "heading": "d_i_no_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","m001"],
+        ["C1-02","m002"],
+        ["C1-03","m003"]
+      ]
+    },
+    {
+      "heading": "d_c_letter_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01","QA"],
+        ["C2-02","TA"],
+        ["C2-03","DC"]
+      ]
+    },
+    {
+      "heading": "d_f_digit_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01",76],
+        ["C3-02",6],
+        ["C3-03",7]
+      ]
+    },
+    {
+      "heading": "d_s_digit_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01",9],
+        ["C4-02",45],
+        ["C4-03",1]
+      ]
+    },
+    {
+      "heading": "d_cuttering_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C5-01","G73"],
+        ["C5-02","O43"],
+        ["C5-03","M37"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_i_no","library_cdb1","lc_num","cell","1","i_no","1","m001"],
+        ["TUP-1","C2-01","COL-2","place2","d_c_letter","library_cdb1","lc_num","cell","1","c_letter","2","QA"],
+        ["TUP-1","C3-01","COL-3","place3","d_f_digit","library_cdb1","lc_num","cell","1","f_digit","3",76],
+        ["TUP-1","C4-01","COL-4","place4","d_s_digit","library_cdb1","lc_num","cell","1","s_digit","4",9],
+        ["TUP-1","C5-01","COL-5","place5","d_cuttering","library_cdb1","lc_num","cell","1","cuttering","5","G73"],
+        ["TUP-2","C1-02","COL-1","place1","d_i_no","library_cdb1","lc_num","cell","2","i_no","1","m002"],
+        ["TUP-2","C2-02","COL-2","place2","d_c_letter","library_cdb1","lc_num","cell","2","c_letter","2","TA"],
+        ["TUP-2","C3-02","COL-3","place3","d_f_digit","library_cdb1","lc_num","cell","2","f_digit","3",6],
+        ["TUP-2","C4-02","COL-4","place4","d_s_digit","library_cdb1","lc_num","cell","2","s_digit","4",45],
+        ["TUP-2","C5-02","COL-5","place5","d_cuttering","library_cdb1","lc_num","cell","2","cuttering","5","O43"],
+        ["TUP-3","C1-03","COL-1","place1","d_i_no","library_cdb1","lc_num","cell","3","i_no","1","m003"],
+        ["TUP-3","C2-03","COL-2","place2","d_c_letter","library_cdb1","lc_num","cell","3","c_letter","2","DC"],
+        ["TUP-3","C3-03","COL-3","place3","d_f_digit","library_cdb1","lc_num","cell","3","f_digit","3",7],
+        ["TUP-3","C4-03","COL-4","place4","d_s_digit","library_cdb1","lc_num","cell","3","s_digit","4",1],
+        ["TUP-3","C5-03","COL-5","place5","d_cuttering","library_cdb1","lc_num","cell","3","cuttering","5","M37"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","i_no"],
+        ["place2","c_letter"],
+        ["place3","f_digit"],
+        ["place4","s_digit"],
+        ["place5","cuttering"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-1","C5-01","place5"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-02","place2"],
+        ["TUP-2","C3-02","place3"],
+        ["TUP-2","C4-02","place4"],
+        ["TUP-2","C5-02","place5"],
+        ["TUP-3","C1-03","place1"],
+        ["TUP-3","C2-03","place2"],
+        ["TUP-3","C3-03","place3"],
+        ["TUP-3","C4-03","place4"],
+        ["TUP-3","C5-03","place5"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["library_cdb1 / lc_num (3)"],
+      "inventoryRows": 19,
+      "digest": "a831c6e62bbce523"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "b2b65b396463c804"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["library_cdb1 / lc_num (3)","domains (5)","element_column_set_domain (5)"],
+      "inventoryRows": 6,
+      "digest": "9cac90e453ddb11d"
+    },
+    {
+      "title": "Surfontologise column cells – d_i_no",
+      "tables": ["library_cdb1 / lc_num (3)","library_cdb1 / lc_num (3)","d_i_no (3)","d_i_no_values (3)"],
+      "inventoryRows": 13,
+      "digest": "0b13f17e21ad5ace"
+    },
+    {
+      "title": "Surfontologise column cells – d_c_letter",
+      "tables": ["library_cdb1 / lc_num (3)","library_cdb1 / lc_num (3)","d_c_letter (3)","d_c_letter_values (3)"],
+      "inventoryRows": 15,
+      "digest": "0bfd37826ac87743"
+    },
+    {
+      "title": "Surfontologise column cells – d_f_digit",
+      "tables": ["library_cdb1 / lc_num (3)","library_cdb1 / lc_num (3)","d_f_digit (3)","d_f_digit_values (3)"],
+      "inventoryRows": 17,
+      "digest": "5f95e3b653536eb1"
+    },
+    {
+      "title": "Surfontologise column cells – d_s_digit",
+      "tables": ["library_cdb1 / lc_num (3)","library_cdb1 / lc_num (3)","d_s_digit (3)","d_s_digit_values (3)"],
+      "inventoryRows": 19,
+      "digest": "214df86a55143457"
+    },
+    {
+      "title": "Surfontologise column cells – d_cuttering",
+      "tables": ["library_cdb1 / lc_num (3)","library_cdb1 / lc_num (3)","d_cuttering (3)","d_cuttering_values (3)"],
+      "inventoryRows": 21,
+      "digest": "ca9a0831eb4ab85b"
+    },
+    {
+      "title": "Push down i_no",
+      "tables": ["d_i_no (3)","cells_in_columns (3)"],
+      "inventoryRows": 22,
+      "digest": "be598c12e465f3b5"
+    },
+    {
+      "title": "Push down c_letter",
+      "tables": ["d_c_letter (3)","cells_in_columns (3)","cells_in_columns (6)"],
+      "inventoryRows": 21,
+      "digest": "4c594ac9c987cc2d"
+    },
+    {
+      "title": "Push down f_digit",
+      "tables": ["d_f_digit (3)","cells_in_columns (6)","cells_in_columns (9)"],
+      "inventoryRows": 20,
+      "digest": "5de12c3725e92bfc"
+    },
+    {
+      "title": "Push down s_digit",
+      "tables": ["d_s_digit (3)","cells_in_columns (9)","cells_in_columns (12)"],
+      "inventoryRows": 19,
+      "digest": "aec9ba90e8480a85"
+    },
+    {
+      "title": "Push down cuttering",
+      "tables": ["d_cuttering (3)","cells_in_columns (12)","cells_in_columns (15)"],
+      "inventoryRows": 18,
+      "digest": "463ec43b1ee1438e"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (15)","cells_in_columns (15)","column_objects (5)","column_objects_values (5)"],
+      "inventoryRows": 19,
+      "digest": "e3c2fef599393d8d"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["library_cdb1 / lc_num (3)","lc_num_tuples (3)","tuple_place_tuple_mapping (15)","column_to_generic_place_mapping (5)","object_source_provenance (15)"],
+      "inventoryRows": 25,
+      "digest": "3ca4f8684f356a06"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["lc_num_tuples (3)","cells_in_columns (15)","column_objects (5)","column_objects_values (5)","d_i_no_values (3)","d_c_letter_values (3)","d_f_digit_values (3)","d_s_digit_values (3)","d_cuttering_values (3)","object_source_provenance (15)","column_to_generic_place_mapping (5)","domains (8)","pipelines (1)","datasets (1)","child_data_parent_dataset (17)","tables (17)","columns (46)","element_column_set_domain (5)","tuple_place_tuple_mapping (15)","table_kinds (4)","object_tables (9)","object_columns (23)","element_table_set_table_kind (13)","surfontologisations (6)","pushdowns (5)","tuple_arity_reductions (1)"],
+      "inventoryRows": 33,
+      "digest": "5485a063d551c4ef"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+i_no,string,,,,1,
+lend_period,string,,,,,"[""""]"
+library_use_only,string,,,,,"[""""]"
+checked_out,string,,,,,"[""""]"

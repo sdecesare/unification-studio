@@ -1,0 +1,9 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+i_no,string,,,,1,
+title,string,,,,,"[""""]"
+a_name,string,,,,,"[""""]"
+type,string,,,,,"[""""]"
+c_letter,string,,,,,"[""""]"
+f_digit,string,,,,,"[""""]"
+s_digit,string,,,,,"[""""]"
+cuttering,string,,,,,"[""""]"

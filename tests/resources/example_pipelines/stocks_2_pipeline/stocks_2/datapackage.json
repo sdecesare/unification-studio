@@ -1,0 +1,141 @@
+{
+  "name": "stocks_2",
+  "title": "s2 (Miller 1998)",
+  "description": "One of the three relational schemas for stock prices in Miller 1998 (Figure 1, adapted from Miller 1993): s1, s2 and s3. s2 has a table per company (coA, coB, coC), each with a row per date and the price.",
+  "resources": [
+    {
+      "name": "stocks_2__coa",
+      "path": "coa/coa.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6986956848",
+        "data_table_page_version": 19,
+        "data_schema_page_id": "6986924353",
+        "data_schema_page_version": 9,
+        "dataset_path": "/stocks_2/",
+        "confluence_dataset_path": "/stock_schemas_s1_to_s3/stocks_2/"
+      }
+    },
+    {
+      "name": "stocks_2__cob",
+      "path": "cob/cob.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6986924101",
+        "data_table_page_version": 19,
+        "data_schema_page_id": "6987284682",
+        "data_schema_page_version": 9,
+        "dataset_path": "/stocks_2/",
+        "confluence_dataset_path": "/stock_schemas_s1_to_s3/stocks_2/"
+      }
+    },
+    {
+      "name": "stocks_2__coc",
+      "path": "coc/coc.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6986432930",
+        "data_table_page_version": 19,
+        "data_schema_page_id": "6987415677",
+        "data_schema_page_version": 9,
+        "dataset_path": "/stocks_2/",
+        "confluence_dataset_path": "/stock_schemas_s1_to_s3/stocks_2/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "6988071070",
+    "dataset_page_version": 8,
+    "dataset_schema_page_id": "7001276461",
+    "dataset_schema_page_version": 4,
+    "dataset_path": "/stocks_2/",
+    "confluence_dataset_path": "/stock_schemas_s1_to_s3/stocks_2/"
+  }
+}

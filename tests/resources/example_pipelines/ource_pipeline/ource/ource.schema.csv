@@ -1,0 +1,2 @@
+name,title,description
+ource,ource (Krishnamurthy 1991),"One of the three stock databases of Krishnamurthy, Litwin & Kent 1991 (euter, chwab and ource), each holding the closing price of each stock on each day. ource has one relation per stock, each with a tuple per day and the stock's closing price."

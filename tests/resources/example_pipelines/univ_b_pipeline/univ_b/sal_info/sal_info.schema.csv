@@ -1,0 +1,4 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+category,string,,,,1,
+cs,integer,,,,,"[""""]"
+math,integer,,,,,"[""""]"

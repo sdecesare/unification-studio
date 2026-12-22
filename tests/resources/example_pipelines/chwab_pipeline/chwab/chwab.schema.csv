@@ -1,0 +1,2 @@
+name,title,description
+chwab,chwab (Krishnamurthy 1991),"One of the three stock databases of Krishnamurthy, Litwin & Kent 1991 (euter, chwab and ource), each holding the closing price of each stock on each day. chwab has a single relation r with one tuple per day and an attribute per stock, whose value is the stock's closing price."

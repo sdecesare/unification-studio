@@ -1,0 +1,4 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+company,string,,,,1,
+date,date,,,,2,
+price,number,,,,,"[""""]"

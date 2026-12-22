@@ -1,0 +1,4 @@
+parent_dataset_paths,child_kinds,child_names
+/stock_schema_ii/,table,coa
+/stock_schema_ii/,table,cob
+/stock_schema_ii/,table,coc

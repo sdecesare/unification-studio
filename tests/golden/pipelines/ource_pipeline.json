@@ -1,0 +1,262 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": false
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "union",
+      "title": "Union",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise date cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise cls_price cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise table_name cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down date",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down cls_price",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down table_name",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "unified_tuples",
+      "headings": ["unified_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"],
+        ["TUP-3"],
+        ["TUP-4"],
+        ["TUP-5"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C2-03","COL-2"],
+        ["C2-04","COL-2"],
+        ["C2-05","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"],
+        ["C3-03","COL-3"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/ource/d_date/d_date"],
+        ["COL-2","/ource/d_cls_price/d_cls_price"],
+        ["COL-3","/ource/d_table_name/d_table_name"]
+      ]
+    },
+    {
+      "heading": "d_date_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","2008-01-02"],
+        ["C1-02","2008-01-03"]
+      ]
+    },
+    {
+      "heading": "d_cls_price_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01",27.2],
+        ["C2-02",27.3],
+        ["C2-03",120],
+        ["C2-04",194.84],
+        ["C2-05",196.5]
+      ]
+    },
+    {
+      "heading": "d_table_name_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01","stk1"],
+        ["C3-02","stk2"],
+        ["C3-03","stk3"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_date","ource","stk1","cell","1","date","1","2008-01-02"],
+        ["TUP-1","C2-01","COL-2","place2","d_cls_price","ource","stk1","cell","1","cls_price","2",27.2],
+        ["TUP-1","C3-01","COL-3","place3","d_table_name","ource","stk1","table name","(empty)","(empty)","(empty)","stk1"],
+        ["TUP-2","C1-02","COL-1","place1","d_date","ource","stk1","cell","2","date","1","2008-01-03"],
+        ["TUP-2","C2-02","COL-2","place2","d_cls_price","ource","stk1","cell","2","cls_price","2",27.3],
+        ["TUP-2","C3-01","COL-3","place3","d_table_name","ource","stk1","table name","(empty)","(empty)","(empty)","stk1"],
+        ["TUP-3","C1-01","COL-1","place1","d_date","ource","stk2","cell","1","date","1","2008-01-02"],
+        ["TUP-3","C2-03","COL-2","place2","d_cls_price","ource","stk2","cell","1","cls_price","2",120],
+        ["TUP-3","C3-02","COL-3","place3","d_table_name","ource","stk2","table name","(empty)","(empty)","(empty)","stk2"],
+        ["TUP-4","C1-01","COL-1","place1","d_date","ource","stk3","cell","1","date","1","2008-01-02"],
+        ["TUP-4","C2-04","COL-2","place2","d_cls_price","ource","stk3","cell","1","cls_price","2",194.84],
+        ["TUP-4","C3-03","COL-3","place3","d_table_name","ource","stk3","table name","(empty)","(empty)","(empty)","stk3"],
+        ["TUP-5","C1-02","COL-1","place1","d_date","ource","stk3","cell","2","date","1","2008-01-03"],
+        ["TUP-5","C2-05","COL-2","place2","d_cls_price","ource","stk3","cell","2","cls_price","2",196.5],
+        ["TUP-5","C3-03","COL-3","place3","d_table_name","ource","stk3","table name","(empty)","(empty)","(empty)","stk3"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","date"],
+        ["place2","cls_price"],
+        ["place3","table_name"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-02","place2"],
+        ["TUP-2","C3-01","place3"],
+        ["TUP-3","C1-01","place1"],
+        ["TUP-3","C2-03","place2"],
+        ["TUP-3","C3-02","place3"],
+        ["TUP-4","C1-01","place1"],
+        ["TUP-4","C2-04","place2"],
+        ["TUP-4","C3-03","place3"],
+        ["TUP-5","C1-02","place1"],
+        ["TUP-5","C2-05","place2"],
+        ["TUP-5","C3-03","place3"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["ource / stk1 (2)","ource / stk2 (1)","ource / stk3 (2)"],
+      "inventoryRows": 21,
+      "digest": "753457eedfd299ec"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 19,
+      "digest": "371c0c9a98c3956e"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["ource / stk1 (2)","ource / stk2 (1)","ource / stk3 (2)","domains (2)","element_column_set_domain (6)"],
+      "inventoryRows": 8,
+      "digest": "0b950b88b6d2d398"
+    },
+    {
+      "title": "Push down table names",
+      "tables": ["ource / stk1 (2)","ource / stk2 (1)","ource / stk3 (2)","ource / stk1 (2)","ource / stk2 (1)","ource / stk3 (2)","domains (3)","element_column_set_domain (9)"],
+      "inventoryRows": 9,
+      "digest": "e6ae6bd4242f3dd9"
+    },
+    {
+      "title": "Union",
+      "tables": ["ource / stk1 (2)","ource / stk2 (1)","ource / stk3 (2)","unified.csv (5)"],
+      "inventoryRows": 11,
+      "digest": "da12e928cc4eaa12"
+    },
+    {
+      "title": "Surfontologise column cells – d_date",
+      "tables": ["unified.csv (5)","unified.csv (5)","d_date (2)","d_date_values (2)"],
+      "inventoryRows": 13,
+      "digest": "d8055392d002a73d"
+    },
+    {
+      "title": "Surfontologise column cells – d_cls_price",
+      "tables": ["unified.csv (5)","unified.csv (5)","d_cls_price (5)","d_cls_price_values (5)"],
+      "inventoryRows": 15,
+      "digest": "9da8914669a3b738"
+    },
+    {
+      "title": "Surfontologise column cells – d_table_name",
+      "tables": ["unified.csv (5)","unified.csv (5)","d_table_name (3)","d_table_name_values (3)"],
+      "inventoryRows": 17,
+      "digest": "6e19b9d62dc4ff2d"
+    },
+    {
+      "title": "Push down date",
+      "tables": ["d_date (2)","cells_in_columns (2)"],
+      "inventoryRows": 18,
+      "digest": "c2c38d9c87e1da03"
+    },
+    {
+      "title": "Push down cls_price",
+      "tables": ["d_cls_price (5)","cells_in_columns (2)","cells_in_columns (7)"],
+      "inventoryRows": 17,
+      "digest": "4cad4e4a8f00f627"
+    },
+    {
+      "title": "Push down table_name",
+      "tables": ["d_table_name (3)","cells_in_columns (7)","cells_in_columns (10)"],
+      "inventoryRows": 16,
+      "digest": "bc1a8e8ad98bf586"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (10)","cells_in_columns (10)","column_objects (3)","column_objects_values (3)"],
+      "inventoryRows": 17,
+      "digest": "b7f43ca0b2062c9d"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["unified.csv (5)","unified_tuples (5)","tuple_place_tuple_mapping (15)","column_to_generic_place_mapping (3)","object_source_provenance (15)"],
+      "inventoryRows": 23,
+      "digest": "954b1e8e33dab723"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["unified_tuples (5)","cells_in_columns (10)","column_objects (3)","column_objects_values (3)","d_date_values (2)","d_cls_price_values (5)","d_table_name_values (3)","object_source_provenance (15)","column_to_generic_place_mapping (3)","domains (6)","pipelines (1)","datasets (2)","child_data_parent_dataset (16)","tables (16)","columns (45)","element_column_set_domain (12)","tuple_place_tuple_mapping (15)","table_kinds (4)","object_tables (7)","object_columns (17)","element_table_set_table_kind (9)","surfontologisations (4)","pushdowns (3)","tuple_arity_reductions (1)"],
+      "inventoryRows": 32,
+      "digest": "7951bbb9f293bd57"
+    }
+  ]
+}

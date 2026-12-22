@@ -1,0 +1,99 @@
+{
+  "name": "univ_c",
+  "title": "univ-C (Lakshmanan 1996)",
+  "description": "One of the four databases of the federation in Lakshmanan, Sadri & Subramanian 1996 (Figure 2: univ-A, univ-B, univ-C and univ-D), each recording salary floors by employee category and department. univ-C has one relation per department (CS, Math), each with a row per category.",
+  "resources": [
+    {
+      "name": "univ_c__cs",
+      "path": "cs/cs.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "category",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "sal_floor",
+            "type": "integer",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "category"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987350038",
+        "data_table_page_version": 18,
+        "data_schema_page_id": "6987612325",
+        "data_schema_page_version": 7,
+        "dataset_path": "/univ_c/",
+        "confluence_dataset_path": "/federation_of_four_university_databases/univ_c/"
+      }
+    },
+    {
+      "name": "univ_c__math",
+      "path": "math/math.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "category",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "sal_floor",
+            "type": "integer",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "category"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987055122",
+        "data_table_page_version": 18,
+        "data_schema_page_id": "6987579613",
+        "data_schema_page_version": 7,
+        "dataset_path": "/univ_c/",
+        "confluence_dataset_path": "/federation_of_four_university_databases/univ_c/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "6986989703",
+    "dataset_page_version": 8,
+    "dataset_schema_page_id": "7001276506",
+    "dataset_schema_page_version": 4,
+    "dataset_path": "/univ_c/",
+    "confluence_dataset_path": "/federation_of_four_university_databases/univ_c/"
+  }
+}

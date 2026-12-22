@@ -1,0 +1,16 @@
+{
+  "outcome": "blocked",
+  "issue": "Union requires compatible domain schemas.",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": false
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    }
+  ]
+}

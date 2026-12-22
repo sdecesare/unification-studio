@@ -1,0 +1,2 @@
+name,title,description
+stocks_3,s3 (Miller 1998),"One of the three relational schemas for stock prices in Miller 1998 (Figure 1, adapted from Miller 1993): s1, s2 and s3. s3 has one stock table with a row per date and a column per company (coA, coB, coC, …)."

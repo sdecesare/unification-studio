@@ -1,0 +1,350 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise slsmn_num cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise name cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise dept cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise new_york cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise calif cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise other cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down slsmn_num",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down name",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down dept",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down new_york",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down calif",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down other",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "salesman_tuples",
+      "headings": ["salesman_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"],
+        ["TUP-3"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C1-03","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C2-03","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"],
+        ["C4-01","COL-4"],
+        ["C4-02","COL-4"],
+        ["C5-01","COL-5"],
+        ["C5-02","COL-5"],
+        ["C6-01","COL-6"],
+        ["C6-02","COL-6"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"],
+        ["COL-5"],
+        ["COL-6"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/salesman_26/d_slsmn_num/d_slsmn_num"],
+        ["COL-2","/salesman_26/d_name/d_name"],
+        ["COL-3","/salesman_26/d_dept/d_dept"],
+        ["COL-4","/salesman_26/d_new_york/d_new_york"],
+        ["COL-5","/salesman_26/d_calif/d_calif"],
+        ["COL-6","/salesman_26/d_other/d_other"]
+      ]
+    },
+    {
+      "heading": "d_slsmn_num_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","S101"],
+        ["C1-02","S102"],
+        ["C1-03","S103"]
+      ]
+    },
+    {
+      "heading": "d_name_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01","Ann Lee"],
+        ["C2-02","Bob Price"],
+        ["C2-03","Cara Diaz"]
+      ]
+    },
+    {
+      "heading": "d_dept_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01","west"],
+        ["C3-02","east"]
+      ]
+    },
+    {
+      "heading": "d_new_york_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01","no"],
+        ["C4-02","yes"]
+      ]
+    },
+    {
+      "heading": "d_calif_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C5-01","yes"],
+        ["C5-02","no"]
+      ]
+    },
+    {
+      "heading": "d_other_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C6-01","yes"],
+        ["C6-02","no"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_slsmn_num","salesman_26","salesman","cell","1","slsmn_num","1","S101"],
+        ["TUP-1","C2-01","COL-2","place2","d_name","salesman_26","salesman","cell","1","name","2","Ann Lee"],
+        ["TUP-1","C3-01","COL-3","place3","d_dept","salesman_26","salesman","cell","1","dept","3","west"],
+        ["TUP-1","C4-01","COL-4","place4","d_new_york","salesman_26","salesman","cell","1","new_york","4","no"],
+        ["TUP-1","C5-01","COL-5","place5","d_calif","salesman_26","salesman","cell","1","calif","5","yes"],
+        ["TUP-1","C6-01","COL-6","place6","d_other","salesman_26","salesman","cell","1","other","6","yes"],
+        ["TUP-2","C1-02","COL-1","place1","d_slsmn_num","salesman_26","salesman","cell","2","slsmn_num","1","S102"],
+        ["TUP-2","C2-02","COL-2","place2","d_name","salesman_26","salesman","cell","2","name","2","Bob Price"],
+        ["TUP-2","C3-02","COL-3","place3","d_dept","salesman_26","salesman","cell","2","dept","3","east"],
+        ["TUP-2","C4-02","COL-4","place4","d_new_york","salesman_26","salesman","cell","2","new_york","4","yes"],
+        ["TUP-2","C5-02","COL-5","place5","d_calif","salesman_26","salesman","cell","2","calif","5","no"],
+        ["TUP-2","C6-02","COL-6","place6","d_other","salesman_26","salesman","cell","2","other","6","no"],
+        ["TUP-3","C1-03","COL-1","place1","d_slsmn_num","salesman_26","salesman","cell","3","slsmn_num","1","S103"],
+        ["TUP-3","C2-03","COL-2","place2","d_name","salesman_26","salesman","cell","3","name","2","Cara Diaz"],
+        ["TUP-3","C3-02","COL-3","place3","d_dept","salesman_26","salesman","cell","3","dept","3","east"],
+        ["TUP-3","C4-02","COL-4","place4","d_new_york","salesman_26","salesman","cell","3","new_york","4","yes"],
+        ["TUP-3","C5-02","COL-5","place5","d_calif","salesman_26","salesman","cell","3","calif","5","no"],
+        ["TUP-3","C6-01","COL-6","place6","d_other","salesman_26","salesman","cell","3","other","6","yes"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","slsmn_num"],
+        ["place2","name"],
+        ["place3","dept"],
+        ["place4","new_york"],
+        ["place5","calif"],
+        ["place6","other"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-1","C5-01","place5"],
+        ["TUP-1","C6-01","place6"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-02","place2"],
+        ["TUP-2","C3-02","place3"],
+        ["TUP-2","C4-02","place4"],
+        ["TUP-2","C5-02","place5"],
+        ["TUP-2","C6-02","place6"],
+        ["TUP-3","C1-03","place1"],
+        ["TUP-3","C2-03","place2"],
+        ["TUP-3","C3-02","place3"],
+        ["TUP-3","C4-02","place4"],
+        ["TUP-3","C5-02","place5"],
+        ["TUP-3","C6-01","place6"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["salesman_26 / salesman (3)"],
+      "inventoryRows": 19,
+      "digest": "e3328d85f2765d82"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "481b9ffdb53acb5b"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["salesman_26 / salesman (3)","domains (6)","element_column_set_domain (6)"],
+      "inventoryRows": 6,
+      "digest": "d4519732a5cadec1"
+    },
+    {
+      "title": "Surfontologise column cells – d_slsmn_num",
+      "tables": ["salesman_26 / salesman (3)","salesman_26 / salesman (3)","d_slsmn_num (3)","d_slsmn_num_values (3)"],
+      "inventoryRows": 13,
+      "digest": "39cd69bb5ab82961"
+    },
+    {
+      "title": "Surfontologise column cells – d_name",
+      "tables": ["salesman_26 / salesman (3)","salesman_26 / salesman (3)","d_name (3)","d_name_values (3)"],
+      "inventoryRows": 15,
+      "digest": "9b92885e5aa305fd"
+    },
+    {
+      "title": "Surfontologise column cells – d_dept",
+      "tables": ["salesman_26 / salesman (3)","salesman_26 / salesman (3)","d_dept (2)","d_dept_values (2)"],
+      "inventoryRows": 17,
+      "digest": "575849e92bbe2cef"
+    },
+    {
+      "title": "Surfontologise column cells – d_new_york",
+      "tables": ["salesman_26 / salesman (3)","salesman_26 / salesman (3)","d_new_york (2)","d_new_york_values (2)"],
+      "inventoryRows": 19,
+      "digest": "28a39b19752b9911"
+    },
+    {
+      "title": "Surfontologise column cells – d_calif",
+      "tables": ["salesman_26 / salesman (3)","salesman_26 / salesman (3)","d_calif (2)","d_calif_values (2)"],
+      "inventoryRows": 21,
+      "digest": "196cdba8a99d39eb"
+    },
+    {
+      "title": "Surfontologise column cells – d_other",
+      "tables": ["salesman_26 / salesman (3)","salesman_26 / salesman (3)","d_other (2)","d_other_values (2)"],
+      "inventoryRows": 23,
+      "digest": "112df614a83f8922"
+    },
+    {
+      "title": "Push down slsmn_num",
+      "tables": ["d_slsmn_num (3)","cells_in_columns (3)"],
+      "inventoryRows": 24,
+      "digest": "a97243cd469c9a0a"
+    },
+    {
+      "title": "Push down name",
+      "tables": ["d_name (3)","cells_in_columns (3)","cells_in_columns (6)"],
+      "inventoryRows": 23,
+      "digest": "84dcbdca1911acae"
+    },
+    {
+      "title": "Push down dept",
+      "tables": ["d_dept (2)","cells_in_columns (6)","cells_in_columns (8)"],
+      "inventoryRows": 22,
+      "digest": "bb7bfd93944808b8"
+    },
+    {
+      "title": "Push down new_york",
+      "tables": ["d_new_york (2)","cells_in_columns (8)","cells_in_columns (10)"],
+      "inventoryRows": 21,
+      "digest": "0dc6677529cb6393"
+    },
+    {
+      "title": "Push down calif",
+      "tables": ["d_calif (2)","cells_in_columns (10)","cells_in_columns (12)"],
+      "inventoryRows": 20,
+      "digest": "1ffc65a0c0afaf9d"
+    },
+    {
+      "title": "Push down other",
+      "tables": ["d_other (2)","cells_in_columns (12)","cells_in_columns (14)"],
+      "inventoryRows": 19,
+      "digest": "0ffdec4495ec2870"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (14)","cells_in_columns (14)","column_objects (6)","column_objects_values (6)"],
+      "inventoryRows": 20,
+      "digest": "95bfff2d29582fa7"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["salesman_26 / salesman (3)","salesman_tuples (3)","tuple_place_tuple_mapping (18)","column_to_generic_place_mapping (6)","object_source_provenance (18)"],
+      "inventoryRows": 26,
+      "digest": "fffc5741a9fb8ecc"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["salesman_tuples (3)","cells_in_columns (14)","column_objects (6)","column_objects_values (6)","d_slsmn_num_values (3)","d_name_values (3)","d_dept_values (2)","d_new_york_values (2)","d_calif_values (2)","d_other_values (2)","object_source_provenance (18)","column_to_generic_place_mapping (6)","domains (9)","pipelines (1)","datasets (1)","child_data_parent_dataset (19)","tables (19)","columns (51)","element_column_set_domain (6)","tuple_place_tuple_mapping (18)","table_kinds (4)","object_tables (10)","object_columns (26)","element_table_set_table_kind (15)","surfontologisations (7)","pushdowns (6)","tuple_arity_reductions (1)"],
+      "inventoryRows": 35,
+      "digest": "536979a33f0718ca"
+    }
+  ]
+}

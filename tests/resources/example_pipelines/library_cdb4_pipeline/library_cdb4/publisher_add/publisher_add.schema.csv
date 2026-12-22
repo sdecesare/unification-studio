@@ -1,0 +1,8 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+p_no,string,,,,1,
+st_num,string,,,,,"[""""]"
+st_name,string,,,,,"[""""]"
+room_num,string,,,,,"[""""]"
+city,string,,,,,"[""""]"
+state,string,,,,,"[""""]"
+zip,string,,,,,"[""""]"

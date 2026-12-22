@@ -1,0 +1,4 @@
+parent_dataset_paths,child_kinds,child_names
+/stocks_2/,table,coa
+/stocks_2/,table,cob
+/stocks_2/,table,coc

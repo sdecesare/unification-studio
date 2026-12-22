@@ -1,0 +1,71 @@
+{
+  "name": "chwab",
+  "title": "chwab (Krishnamurthy 1991)",
+  "description": "One of the three stock databases of Krishnamurthy, Litwin & Kent 1991 (euter, chwab and ource), each holding the closing price of each stock on each day. chwab has a single relation r with one tuple per day and an attribute per stock, whose value is the stock's closing price.",
+  "resources": [
+    {
+      "name": "chwab__r",
+      "path": "r/r.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "stk1",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "stk2",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "stk3",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6986760579",
+        "data_table_page_version": 21,
+        "data_schema_page_id": "6987317590",
+        "data_schema_page_version": 8,
+        "dataset_path": "/chwab/",
+        "confluence_dataset_path": "/three_stock_price_databases/chwab/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "7013072898",
+    "dataset_page_version": 3,
+    "dataset_schema_page_id": "7002161229",
+    "dataset_schema_page_version": 5,
+    "dataset_path": "/chwab/",
+    "confluence_dataset_path": "/three_stock_price_databases/chwab/"
+  }
+}

@@ -1,0 +1,7 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+i_no,string,,,,1,
+title,string,,,,,"[""""]"
+author_name,string,,,,,"[""""]"
+subject,string,,,,,"[""""]"
+type,string,,,,,"[""""]"
+language,string,,,,,"[""""]"

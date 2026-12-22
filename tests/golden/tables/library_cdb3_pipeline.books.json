@@ -1,0 +1,294 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise i_no cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise lc_num cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise name cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise title cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise subject cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down i_no",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down lc_num",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down name",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down title",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down subject",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "books_tuples",
+      "headings": ["books_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"],
+        ["C4-01","COL-4"],
+        ["C4-02","COL-4"],
+        ["C5-01","COL-5"],
+        ["C5-02","COL-5"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"],
+        ["COL-5"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/library_cdb3/d_i_no/d_i_no"],
+        ["COL-2","/library_cdb3/d_lc_num/d_lc_num"],
+        ["COL-3","/library_cdb3/d_name/d_name"],
+        ["COL-4","/library_cdb3/d_title/d_title"],
+        ["COL-5","/library_cdb3/d_subject/d_subject"]
+      ]
+    },
+    {
+      "heading": "d_i_no_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","c001"],
+        ["C1-02","c002"]
+      ]
+    },
+    {
+      "heading": "d_lc_num_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01","QA76.9.G73"],
+        ["C2-02","DC7.1.M37"]
+      ]
+    },
+    {
+      "heading": "d_name_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01","Grant, R."],
+        ["C3-02","Martin, C."]
+      ]
+    },
+    {
+      "heading": "d_title_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01","Introduction to Databases"],
+        ["C4-02","Histoire de la ville"]
+      ]
+    },
+    {
+      "heading": "d_subject_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C5-01","databases"],
+        ["C5-02","history"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_i_no","library_cdb3","books","cell","1","i_no","1","c001"],
+        ["TUP-1","C2-01","COL-2","place2","d_lc_num","library_cdb3","books","cell","1","lc_num","2","QA76.9.G73"],
+        ["TUP-1","C3-01","COL-3","place3","d_name","library_cdb3","books","cell","1","name","3","Grant, R."],
+        ["TUP-1","C4-01","COL-4","place4","d_title","library_cdb3","books","cell","1","title","4","Introduction to Databases"],
+        ["TUP-1","C5-01","COL-5","place5","d_subject","library_cdb3","books","cell","1","subject","5","databases"],
+        ["TUP-2","C1-02","COL-1","place1","d_i_no","library_cdb3","books","cell","2","i_no","1","c002"],
+        ["TUP-2","C2-02","COL-2","place2","d_lc_num","library_cdb3","books","cell","2","lc_num","2","DC7.1.M37"],
+        ["TUP-2","C3-02","COL-3","place3","d_name","library_cdb3","books","cell","2","name","3","Martin, C."],
+        ["TUP-2","C4-02","COL-4","place4","d_title","library_cdb3","books","cell","2","title","4","Histoire de la ville"],
+        ["TUP-2","C5-02","COL-5","place5","d_subject","library_cdb3","books","cell","2","subject","5","history"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","i_no"],
+        ["place2","lc_num"],
+        ["place3","name"],
+        ["place4","title"],
+        ["place5","subject"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-1","C5-01","place5"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-02","place2"],
+        ["TUP-2","C3-02","place3"],
+        ["TUP-2","C4-02","place4"],
+        ["TUP-2","C5-02","place5"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["library_cdb3 / books (2)"],
+      "inventoryRows": 19,
+      "digest": "1c4766bdae5e0d2b"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "a156f24255f26d44"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["library_cdb3 / books (2)","domains (5)","element_column_set_domain (5)"],
+      "inventoryRows": 6,
+      "digest": "52cce65811d1ee98"
+    },
+    {
+      "title": "Surfontologise column cells – d_i_no",
+      "tables": ["library_cdb3 / books (2)","library_cdb3 / books (2)","d_i_no (2)","d_i_no_values (2)"],
+      "inventoryRows": 13,
+      "digest": "3e86f3a791e6f80f"
+    },
+    {
+      "title": "Surfontologise column cells – d_lc_num",
+      "tables": ["library_cdb3 / books (2)","library_cdb3 / books (2)","d_lc_num (2)","d_lc_num_values (2)"],
+      "inventoryRows": 15,
+      "digest": "56440ad8ca741ac6"
+    },
+    {
+      "title": "Surfontologise column cells – d_name",
+      "tables": ["library_cdb3 / books (2)","library_cdb3 / books (2)","d_name (2)","d_name_values (2)"],
+      "inventoryRows": 17,
+      "digest": "2421e934c69694c2"
+    },
+    {
+      "title": "Surfontologise column cells – d_title",
+      "tables": ["library_cdb3 / books (2)","library_cdb3 / books (2)","d_title (2)","d_title_values (2)"],
+      "inventoryRows": 19,
+      "digest": "95d45453b737d217"
+    },
+    {
+      "title": "Surfontologise column cells – d_subject",
+      "tables": ["library_cdb3 / books (2)","library_cdb3 / books (2)","d_subject (2)","d_subject_values (2)"],
+      "inventoryRows": 21,
+      "digest": "7edfe42e245c879d"
+    },
+    {
+      "title": "Push down i_no",
+      "tables": ["d_i_no (2)","cells_in_columns (2)"],
+      "inventoryRows": 22,
+      "digest": "0bac5751e473bd7f"
+    },
+    {
+      "title": "Push down lc_num",
+      "tables": ["d_lc_num (2)","cells_in_columns (2)","cells_in_columns (4)"],
+      "inventoryRows": 21,
+      "digest": "b6748faea10d39c8"
+    },
+    {
+      "title": "Push down name",
+      "tables": ["d_name (2)","cells_in_columns (4)","cells_in_columns (6)"],
+      "inventoryRows": 20,
+      "digest": "578ddbe0418adc16"
+    },
+    {
+      "title": "Push down title",
+      "tables": ["d_title (2)","cells_in_columns (6)","cells_in_columns (8)"],
+      "inventoryRows": 19,
+      "digest": "816c2379ec9c61db"
+    },
+    {
+      "title": "Push down subject",
+      "tables": ["d_subject (2)","cells_in_columns (8)","cells_in_columns (10)"],
+      "inventoryRows": 18,
+      "digest": "1663ce979d965695"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (10)","cells_in_columns (10)","column_objects (5)","column_objects_values (5)"],
+      "inventoryRows": 19,
+      "digest": "4496c6f6748d733f"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["library_cdb3 / books (2)","books_tuples (2)","tuple_place_tuple_mapping (10)","column_to_generic_place_mapping (5)","object_source_provenance (10)"],
+      "inventoryRows": 25,
+      "digest": "94a589fd0e9422f4"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["books_tuples (2)","cells_in_columns (10)","column_objects (5)","column_objects_values (5)","d_i_no_values (2)","d_lc_num_values (2)","d_name_values (2)","d_title_values (2)","d_subject_values (2)","object_source_provenance (10)","column_to_generic_place_mapping (5)","domains (8)","pipelines (1)","datasets (1)","child_data_parent_dataset (17)","tables (17)","columns (46)","element_column_set_domain (5)","tuple_place_tuple_mapping (10)","table_kinds (4)","object_tables (9)","object_columns (23)","element_table_set_table_kind (13)","surfontologisations (6)","pushdowns (5)","tuple_arity_reductions (1)"],
+      "inventoryRows": 33,
+      "digest": "df75ffb6c3964387"
+    }
+  ]
+}

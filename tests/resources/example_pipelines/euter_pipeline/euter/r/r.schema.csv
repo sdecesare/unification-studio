@@ -1,0 +1,4 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+date,date,,,,1,
+stk_code,string,,,,2,
+cls_price,number,,,,,"[""""]"

@@ -1,0 +1,9 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+i_no,string,,,,1,
+name,string,,,,,"[""""]"
+tel,string,,,,,"[""""]"
+street,string,,,,,"[""""]"
+city,string,,,,,"[""""]"
+zip,string,,,,,"[""""]"
+state,string,,,,,"[""""]"
+country,string,,,,,"[""""]"

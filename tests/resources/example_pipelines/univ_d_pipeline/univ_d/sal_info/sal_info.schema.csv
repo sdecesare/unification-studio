@@ -1,0 +1,4 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+dept,string,,,,1,
+prof,integer,,,,,"[""""]"
+assoc_prof,integer,,,,,"[""""]"

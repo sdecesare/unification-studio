@@ -1,0 +1,360 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise i_no cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise p_name cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise str_num cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise str_name cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise city cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise zip cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise state cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down i_no",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down p_name",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down str_num",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down str_name",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down city",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down zip",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down state",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "publisher_tuples",
+      "headings": ["publisher_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C2-01","COL-2"],
+        ["C3-01","COL-3"],
+        ["C4-01","COL-4"],
+        ["C5-01","COL-5"],
+        ["C6-01","COL-6"],
+        ["C7-01","COL-7"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"],
+        ["COL-5"],
+        ["COL-6"],
+        ["COL-7"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/library_cdb2/d_i_no/d_i_no"],
+        ["COL-2","/library_cdb2/d_p_name/d_p_name"],
+        ["COL-3","/library_cdb2/d_str_num/d_str_num"],
+        ["COL-4","/library_cdb2/d_str_name/d_str_name"],
+        ["COL-5","/library_cdb2/d_city/d_city"],
+        ["COL-6","/library_cdb2/d_zip/d_zip"],
+        ["COL-7","/library_cdb2/d_state/d_state"]
+      ]
+    },
+    {
+      "heading": "d_i_no_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","e001"],
+        ["C1-02","e002"]
+      ]
+    },
+    {
+      "heading": "d_p_name_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01","Northfield Press"]
+      ]
+    },
+    {
+      "heading": "d_str_num_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01",120]
+      ]
+    },
+    {
+      "heading": "d_str_name_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01","Elm Street"]
+      ]
+    },
+    {
+      "heading": "d_city_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C5-01","Springfield"]
+      ]
+    },
+    {
+      "heading": "d_zip_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C6-01",62701]
+      ]
+    },
+    {
+      "heading": "d_state_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C7-01","IL"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_i_no","library_cdb2","publisher","cell","1","i_no","1","e001"],
+        ["TUP-1","C2-01","COL-2","place2","d_p_name","library_cdb2","publisher","cell","1","p_name","2","Northfield Press"],
+        ["TUP-1","C3-01","COL-3","place3","d_str_num","library_cdb2","publisher","cell","1","str_num","3",120],
+        ["TUP-1","C4-01","COL-4","place4","d_str_name","library_cdb2","publisher","cell","1","str_name","4","Elm Street"],
+        ["TUP-1","C5-01","COL-5","place5","d_city","library_cdb2","publisher","cell","1","city","5","Springfield"],
+        ["TUP-1","C6-01","COL-6","place6","d_zip","library_cdb2","publisher","cell","1","zip","6",62701],
+        ["TUP-1","C7-01","COL-7","place7","d_state","library_cdb2","publisher","cell","1","state","7","IL"],
+        ["TUP-2","C1-02","COL-1","place1","d_i_no","library_cdb2","publisher","cell","2","i_no","1","e002"],
+        ["TUP-2","C2-01","COL-2","place2","d_p_name","library_cdb2","publisher","cell","2","p_name","2","Northfield Press"],
+        ["TUP-2","C3-01","COL-3","place3","d_str_num","library_cdb2","publisher","cell","2","str_num","3",120],
+        ["TUP-2","C4-01","COL-4","place4","d_str_name","library_cdb2","publisher","cell","2","str_name","4","Elm Street"],
+        ["TUP-2","C5-01","COL-5","place5","d_city","library_cdb2","publisher","cell","2","city","5","Springfield"],
+        ["TUP-2","C6-01","COL-6","place6","d_zip","library_cdb2","publisher","cell","2","zip","6",62701],
+        ["TUP-2","C7-01","COL-7","place7","d_state","library_cdb2","publisher","cell","2","state","7","IL"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","i_no"],
+        ["place2","p_name"],
+        ["place3","str_num"],
+        ["place4","str_name"],
+        ["place5","city"],
+        ["place6","zip"],
+        ["place7","state"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-1","C5-01","place5"],
+        ["TUP-1","C6-01","place6"],
+        ["TUP-1","C7-01","place7"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-01","place2"],
+        ["TUP-2","C3-01","place3"],
+        ["TUP-2","C4-01","place4"],
+        ["TUP-2","C5-01","place5"],
+        ["TUP-2","C6-01","place6"],
+        ["TUP-2","C7-01","place7"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["library_cdb2 / publisher (2)"],
+      "inventoryRows": 19,
+      "digest": "8287b6c718556ccf"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "bef5dbaa05b9e192"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["library_cdb2 / publisher (2)","domains (7)","element_column_set_domain (7)"],
+      "inventoryRows": 6,
+      "digest": "c03d5380cc61ee50"
+    },
+    {
+      "title": "Surfontologise column cells – d_i_no",
+      "tables": ["library_cdb2 / publisher (2)","library_cdb2 / publisher (2)","d_i_no (2)","d_i_no_values (2)"],
+      "inventoryRows": 13,
+      "digest": "e8be2e1cbc14a526"
+    },
+    {
+      "title": "Surfontologise column cells – d_p_name",
+      "tables": ["library_cdb2 / publisher (2)","library_cdb2 / publisher (2)","d_p_name (1)","d_p_name_values (1)"],
+      "inventoryRows": 15,
+      "digest": "6a02ddcc993f5c07"
+    },
+    {
+      "title": "Surfontologise column cells – d_str_num",
+      "tables": ["library_cdb2 / publisher (2)","library_cdb2 / publisher (2)","d_str_num (1)","d_str_num_values (1)"],
+      "inventoryRows": 17,
+      "digest": "12b4df8119edeb3e"
+    },
+    {
+      "title": "Surfontologise column cells – d_str_name",
+      "tables": ["library_cdb2 / publisher (2)","library_cdb2 / publisher (2)","d_str_name (1)","d_str_name_values (1)"],
+      "inventoryRows": 19,
+      "digest": "6928769c6f4c531e"
+    },
+    {
+      "title": "Surfontologise column cells – d_city",
+      "tables": ["library_cdb2 / publisher (2)","library_cdb2 / publisher (2)","d_city (1)","d_city_values (1)"],
+      "inventoryRows": 21,
+      "digest": "3582156e7236d8c9"
+    },
+    {
+      "title": "Surfontologise column cells – d_zip",
+      "tables": ["library_cdb2 / publisher (2)","library_cdb2 / publisher (2)","d_zip (1)","d_zip_values (1)"],
+      "inventoryRows": 23,
+      "digest": "a4d13da2a58403b3"
+    },
+    {
+      "title": "Surfontologise column cells – d_state",
+      "tables": ["library_cdb2 / publisher (2)","library_cdb2 / publisher (2)","d_state (1)","d_state_values (1)"],
+      "inventoryRows": 25,
+      "digest": "9165f984d6f643e9"
+    },
+    {
+      "title": "Push down i_no",
+      "tables": ["d_i_no (2)","cells_in_columns (2)"],
+      "inventoryRows": 26,
+      "digest": "1836ee05cadaebfd"
+    },
+    {
+      "title": "Push down p_name",
+      "tables": ["d_p_name (1)","cells_in_columns (2)","cells_in_columns (3)"],
+      "inventoryRows": 25,
+      "digest": "5c72546dcd88aaa2"
+    },
+    {
+      "title": "Push down str_num",
+      "tables": ["d_str_num (1)","cells_in_columns (3)","cells_in_columns (4)"],
+      "inventoryRows": 24,
+      "digest": "915a8971bcc214ae"
+    },
+    {
+      "title": "Push down str_name",
+      "tables": ["d_str_name (1)","cells_in_columns (4)","cells_in_columns (5)"],
+      "inventoryRows": 23,
+      "digest": "8c7ff64e12423ddc"
+    },
+    {
+      "title": "Push down city",
+      "tables": ["d_city (1)","cells_in_columns (5)","cells_in_columns (6)"],
+      "inventoryRows": 22,
+      "digest": "b9486e088a530f1d"
+    },
+    {
+      "title": "Push down zip",
+      "tables": ["d_zip (1)","cells_in_columns (6)","cells_in_columns (7)"],
+      "inventoryRows": 21,
+      "digest": "658f2726fbd03bf9"
+    },
+    {
+      "title": "Push down state",
+      "tables": ["d_state (1)","cells_in_columns (7)","cells_in_columns (8)"],
+      "inventoryRows": 20,
+      "digest": "31553adc5c118dfb"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (8)","cells_in_columns (8)","column_objects (7)","column_objects_values (7)"],
+      "inventoryRows": 21,
+      "digest": "76316524a8a3d0aa"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["library_cdb2 / publisher (2)","publisher_tuples (2)","tuple_place_tuple_mapping (14)","column_to_generic_place_mapping (7)","object_source_provenance (14)"],
+      "inventoryRows": 27,
+      "digest": "6f65a3b11cc043fe"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["publisher_tuples (2)","cells_in_columns (8)","column_objects (7)","column_objects_values (7)","d_i_no_values (2)","d_p_name_values (1)","d_str_num_values (1)","d_str_name_values (1)","d_city_values (1)","d_zip_values (1)","d_state_values (1)","object_source_provenance (14)","column_to_generic_place_mapping (7)","domains (10)","pipelines (1)","datasets (1)","child_data_parent_dataset (21)","tables (21)","columns (56)","element_column_set_domain (7)","tuple_place_tuple_mapping (14)","table_kinds (4)","object_tables (11)","object_columns (29)","element_table_set_table_kind (17)","surfontologisations (8)","pushdowns (7)","tuple_arity_reductions (1)"],
+      "inventoryRows": 37,
+      "digest": "95baf23016965bab"
+    }
+  ]
+}

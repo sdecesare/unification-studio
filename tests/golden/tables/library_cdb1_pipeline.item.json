@@ -1,0 +1,352 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise i_no cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise title cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise author_name cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise subject cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise type cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise language cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down i_no",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down title",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down author_name",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down subject",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down type",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down language",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "item_tuples",
+      "headings": ["item_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"],
+        ["TUP-3"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C1-03","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C2-03","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"],
+        ["C3-03","COL-3"],
+        ["C4-01","COL-4"],
+        ["C4-02","COL-4"],
+        ["C4-03","COL-4"],
+        ["C5-01","COL-5"],
+        ["C6-01","COL-6"],
+        ["C6-02","COL-6"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"],
+        ["COL-5"],
+        ["COL-6"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/library_cdb1/d_i_no/d_i_no"],
+        ["COL-2","/library_cdb1/d_title/d_title"],
+        ["COL-3","/library_cdb1/d_author_name/d_author_name"],
+        ["COL-4","/library_cdb1/d_subject/d_subject"],
+        ["COL-5","/library_cdb1/d_type/d_type"],
+        ["COL-6","/library_cdb1/d_language/d_language"]
+      ]
+    },
+    {
+      "heading": "d_i_no_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","m001"],
+        ["C1-02","m002"],
+        ["C1-03","m003"]
+      ]
+    },
+    {
+      "heading": "d_title_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01","Introduction to Databases"],
+        ["C2-02","Bridges and Structures"],
+        ["C2-03","Histoire de la ville"]
+      ]
+    },
+    {
+      "heading": "d_author_name_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01","Grant, R."],
+        ["C3-02","Okafor, N."],
+        ["C3-03","Martin, C."]
+      ]
+    },
+    {
+      "heading": "d_subject_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01","databases"],
+        ["C4-02","civil engineering"],
+        ["C4-03","history"]
+      ]
+    },
+    {
+      "heading": "d_type_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C5-01","book"]
+      ]
+    },
+    {
+      "heading": "d_language_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C6-01","English"],
+        ["C6-02","French"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_i_no","library_cdb1","item","cell","1","i_no","1","m001"],
+        ["TUP-1","C2-01","COL-2","place2","d_title","library_cdb1","item","cell","1","title","2","Introduction to Databases"],
+        ["TUP-1","C3-01","COL-3","place3","d_author_name","library_cdb1","item","cell","1","author_name","3","Grant, R."],
+        ["TUP-1","C4-01","COL-4","place4","d_subject","library_cdb1","item","cell","1","subject","4","databases"],
+        ["TUP-1","C5-01","COL-5","place5","d_type","library_cdb1","item","cell","1","type","5","book"],
+        ["TUP-1","C6-01","COL-6","place6","d_language","library_cdb1","item","cell","1","language","6","English"],
+        ["TUP-2","C1-02","COL-1","place1","d_i_no","library_cdb1","item","cell","2","i_no","1","m002"],
+        ["TUP-2","C2-02","COL-2","place2","d_title","library_cdb1","item","cell","2","title","2","Bridges and Structures"],
+        ["TUP-2","C3-02","COL-3","place3","d_author_name","library_cdb1","item","cell","2","author_name","3","Okafor, N."],
+        ["TUP-2","C4-02","COL-4","place4","d_subject","library_cdb1","item","cell","2","subject","4","civil engineering"],
+        ["TUP-2","C5-01","COL-5","place5","d_type","library_cdb1","item","cell","2","type","5","book"],
+        ["TUP-2","C6-01","COL-6","place6","d_language","library_cdb1","item","cell","2","language","6","English"],
+        ["TUP-3","C1-03","COL-1","place1","d_i_no","library_cdb1","item","cell","3","i_no","1","m003"],
+        ["TUP-3","C2-03","COL-2","place2","d_title","library_cdb1","item","cell","3","title","2","Histoire de la ville"],
+        ["TUP-3","C3-03","COL-3","place3","d_author_name","library_cdb1","item","cell","3","author_name","3","Martin, C."],
+        ["TUP-3","C4-03","COL-4","place4","d_subject","library_cdb1","item","cell","3","subject","4","history"],
+        ["TUP-3","C5-01","COL-5","place5","d_type","library_cdb1","item","cell","3","type","5","book"],
+        ["TUP-3","C6-02","COL-6","place6","d_language","library_cdb1","item","cell","3","language","6","French"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","i_no"],
+        ["place2","title"],
+        ["place3","author_name"],
+        ["place4","subject"],
+        ["place5","type"],
+        ["place6","language"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-1","C5-01","place5"],
+        ["TUP-1","C6-01","place6"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-02","place2"],
+        ["TUP-2","C3-02","place3"],
+        ["TUP-2","C4-02","place4"],
+        ["TUP-2","C5-01","place5"],
+        ["TUP-2","C6-01","place6"],
+        ["TUP-3","C1-03","place1"],
+        ["TUP-3","C2-03","place2"],
+        ["TUP-3","C3-03","place3"],
+        ["TUP-3","C4-03","place4"],
+        ["TUP-3","C5-01","place5"],
+        ["TUP-3","C6-02","place6"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["library_cdb1 / item (3)"],
+      "inventoryRows": 19,
+      "digest": "38a94b78978178e4"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "85b37cf8fa6af6b7"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["library_cdb1 / item (3)","domains (6)","element_column_set_domain (6)"],
+      "inventoryRows": 6,
+      "digest": "b846590a2bc9ca79"
+    },
+    {
+      "title": "Surfontologise column cells – d_i_no",
+      "tables": ["library_cdb1 / item (3)","library_cdb1 / item (3)","d_i_no (3)","d_i_no_values (3)"],
+      "inventoryRows": 13,
+      "digest": "bdea3b195c022335"
+    },
+    {
+      "title": "Surfontologise column cells – d_title",
+      "tables": ["library_cdb1 / item (3)","library_cdb1 / item (3)","d_title (3)","d_title_values (3)"],
+      "inventoryRows": 15,
+      "digest": "533c1e306a5c4551"
+    },
+    {
+      "title": "Surfontologise column cells – d_author_name",
+      "tables": ["library_cdb1 / item (3)","library_cdb1 / item (3)","d_author_name (3)","d_author_name_values (3)"],
+      "inventoryRows": 17,
+      "digest": "820963b64841eb64"
+    },
+    {
+      "title": "Surfontologise column cells – d_subject",
+      "tables": ["library_cdb1 / item (3)","library_cdb1 / item (3)","d_subject (3)","d_subject_values (3)"],
+      "inventoryRows": 19,
+      "digest": "dc22a50592b7fa25"
+    },
+    {
+      "title": "Surfontologise column cells – d_type",
+      "tables": ["library_cdb1 / item (3)","library_cdb1 / item (3)","d_type (1)","d_type_values (1)"],
+      "inventoryRows": 21,
+      "digest": "551f11ff05771aa0"
+    },
+    {
+      "title": "Surfontologise column cells – d_language",
+      "tables": ["library_cdb1 / item (3)","library_cdb1 / item (3)","d_language (2)","d_language_values (2)"],
+      "inventoryRows": 23,
+      "digest": "5568900974c715ed"
+    },
+    {
+      "title": "Push down i_no",
+      "tables": ["d_i_no (3)","cells_in_columns (3)"],
+      "inventoryRows": 24,
+      "digest": "1f527cef4d6f923a"
+    },
+    {
+      "title": "Push down title",
+      "tables": ["d_title (3)","cells_in_columns (3)","cells_in_columns (6)"],
+      "inventoryRows": 23,
+      "digest": "4c50e3afb4c708e0"
+    },
+    {
+      "title": "Push down author_name",
+      "tables": ["d_author_name (3)","cells_in_columns (6)","cells_in_columns (9)"],
+      "inventoryRows": 22,
+      "digest": "b67ed493871e0454"
+    },
+    {
+      "title": "Push down subject",
+      "tables": ["d_subject (3)","cells_in_columns (9)","cells_in_columns (12)"],
+      "inventoryRows": 21,
+      "digest": "537e33de214fa301"
+    },
+    {
+      "title": "Push down type",
+      "tables": ["d_type (1)","cells_in_columns (12)","cells_in_columns (13)"],
+      "inventoryRows": 20,
+      "digest": "16d451212dec2626"
+    },
+    {
+      "title": "Push down language",
+      "tables": ["d_language (2)","cells_in_columns (13)","cells_in_columns (15)"],
+      "inventoryRows": 19,
+      "digest": "a3ef22b8e9410f05"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (15)","cells_in_columns (15)","column_objects (6)","column_objects_values (6)"],
+      "inventoryRows": 20,
+      "digest": "678ed0a095c36ecd"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["library_cdb1 / item (3)","item_tuples (3)","tuple_place_tuple_mapping (18)","column_to_generic_place_mapping (6)","object_source_provenance (18)"],
+      "inventoryRows": 26,
+      "digest": "ede7744213728832"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["item_tuples (3)","cells_in_columns (15)","column_objects (6)","column_objects_values (6)","d_i_no_values (3)","d_title_values (3)","d_author_name_values (3)","d_subject_values (3)","d_type_values (1)","d_language_values (2)","object_source_provenance (18)","column_to_generic_place_mapping (6)","domains (9)","pipelines (1)","datasets (1)","child_data_parent_dataset (19)","tables (19)","columns (51)","element_column_set_domain (6)","tuple_place_tuple_mapping (18)","table_kinds (4)","object_tables (10)","object_columns (26)","element_table_set_table_kind (15)","surfontologisations (7)","pushdowns (6)","tuple_arity_reductions (1)"],
+      "inventoryRows": 35,
+      "digest": "808b39503ef30ee7"
+    }
+  ]
+}

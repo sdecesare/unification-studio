@@ -1,0 +1,12 @@
+{
+  "name": "surface-ontologisation",
+  "private": true,
+  "description": "Development tooling only. The app itself has no build step and no dependencies.",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:update-golden": "node tests/helpers/update-golden.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

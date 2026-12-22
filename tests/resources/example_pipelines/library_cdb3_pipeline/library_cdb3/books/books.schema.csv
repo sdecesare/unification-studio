@@ -1,0 +1,6 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+i_no,string,,,,1,
+lc_num,string,,,,,"[""""]"
+name,string,,,,,"[""""]"
+title,string,,,,,"[""""]"
+subject,string,,,,,"[""""]"

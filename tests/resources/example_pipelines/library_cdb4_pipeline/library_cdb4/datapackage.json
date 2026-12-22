@@ -1,0 +1,317 @@
+{
+  "name": "library_cdb4",
+  "title": "CDB4 Community College Library (Kim 1991)",
+  "description": "One of the four independently designed library databases integrated in Kim & Seo 1991 (Table 1: CDB1–CDB4). CDB4, the Community College Library.",
+  "resources": [
+    {
+      "name": "library_cdb4__item",
+      "path": "item/item.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "i_no",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "lc_number",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "a_name",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "i_no"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6988070947",
+        "data_table_page_version": 14,
+        "data_schema_page_id": "6987284740",
+        "data_schema_page_version": 6,
+        "dataset_path": "/library_cdb4/",
+        "confluence_dataset_path": "/four_library_databases/library_cdb4/"
+      }
+    },
+    {
+      "name": "library_cdb4__publisher_info",
+      "path": "publisher_info/publisher_info.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "i_no",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "p_no",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "tel",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "i_no",
+          "p_no"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987546691",
+        "data_table_page_version": 14,
+        "data_schema_page_id": "6987383039",
+        "data_schema_page_version": 6,
+        "dataset_path": "/library_cdb4/",
+        "confluence_dataset_path": "/four_library_databases/library_cdb4/"
+      }
+    },
+    {
+      "name": "library_cdb4__publisher_add",
+      "path": "publisher_add/publisher_add.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "p_no",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "st_num",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "st_name",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "room_num",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "city",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "zip",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "p_no"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6988005471",
+        "data_table_page_version": 14,
+        "data_schema_page_id": "6987972941",
+        "data_schema_page_version": 6,
+        "dataset_path": "/library_cdb4/",
+        "confluence_dataset_path": "/four_library_databases/library_cdb4/"
+      }
+    },
+    {
+      "name": "library_cdb4__checkout_info",
+      "path": "checkout_info/checkout_info.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "i_no",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "day",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "year",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "i_no"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987055180",
+        "data_table_page_version": 14,
+        "data_schema_page_id": "6987219159",
+        "data_schema_page_version": 6,
+        "dataset_path": "/library_cdb4/",
+        "confluence_dataset_path": "/four_library_databases/library_cdb4/"
+      }
+    },
+    {
+      "name": "library_cdb4__lc_num",
+      "path": "lc_num/lc_num.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "i_no",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "user_name",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "i_no"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987284514",
+        "data_table_page_version": 14,
+        "data_schema_page_id": "6988038377",
+        "data_schema_page_version": 6,
+        "dataset_path": "/library_cdb4/",
+        "confluence_dataset_path": "/four_library_databases/library_cdb4/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "6987055373",
+    "dataset_page_version": 8,
+    "dataset_schema_page_id": "7002226747",
+    "dataset_schema_page_version": 4,
+    "dataset_path": "/library_cdb4/",
+    "confluence_dataset_path": "/four_library_databases/library_cdb4/"
+  }
+}

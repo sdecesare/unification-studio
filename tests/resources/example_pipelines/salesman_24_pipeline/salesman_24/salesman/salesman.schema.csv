@@ -1,0 +1,5 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+slsmn_num,string,,,,1,
+name,string,,,,,"[""""]"
+dept,string,,,,,"[""""]"
+territories,string,,,,,"[""""]"

@@ -1,0 +1,6 @@
+parent_dataset_paths,child_kinds,child_names
+/library_cdb1/,table,item
+/library_cdb1/,table,lc_num
+/library_cdb1/,table,publisher
+/library_cdb1/,table,lend_info
+/library_cdb1/,table,checkout_info

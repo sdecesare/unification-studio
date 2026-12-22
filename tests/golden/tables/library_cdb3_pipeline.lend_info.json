@@ -1,0 +1,251 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise i_no cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise l_period cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise reference cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise checked_out cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down i_no",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down l_period",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down reference",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down checked_out",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "lend_info_tuples",
+      "headings": ["lend_info_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C2-01","COL-2"],
+        ["C3-01","COL-3"],
+        ["C4-01","COL-4"],
+        ["C4-02","COL-4"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/library_cdb3/d_i_no/d_i_no"],
+        ["COL-2","/library_cdb3/d_l_period/d_l_period"],
+        ["COL-3","/library_cdb3/d_reference/d_reference"],
+        ["COL-4","/library_cdb3/d_checked_out/d_checked_out"]
+      ]
+    },
+    {
+      "heading": "d_i_no_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","c001"],
+        ["C1-02","c002"]
+      ]
+    },
+    {
+      "heading": "d_l_period_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01",21]
+      ]
+    },
+    {
+      "heading": "d_reference_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01","no"]
+      ]
+    },
+    {
+      "heading": "d_checked_out_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01","yes"],
+        ["C4-02","no"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_i_no","library_cdb3","lend_info","cell","1","i_no","1","c001"],
+        ["TUP-1","C2-01","COL-2","place2","d_l_period","library_cdb3","lend_info","cell","1","l_period","2",21],
+        ["TUP-1","C3-01","COL-3","place3","d_reference","library_cdb3","lend_info","cell","1","reference","3","no"],
+        ["TUP-1","C4-01","COL-4","place4","d_checked_out","library_cdb3","lend_info","cell","1","checked_out","4","yes"],
+        ["TUP-2","C1-02","COL-1","place1","d_i_no","library_cdb3","lend_info","cell","2","i_no","1","c002"],
+        ["TUP-2","C2-01","COL-2","place2","d_l_period","library_cdb3","lend_info","cell","2","l_period","2",21],
+        ["TUP-2","C3-01","COL-3","place3","d_reference","library_cdb3","lend_info","cell","2","reference","3","no"],
+        ["TUP-2","C4-02","COL-4","place4","d_checked_out","library_cdb3","lend_info","cell","2","checked_out","4","no"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","i_no"],
+        ["place2","l_period"],
+        ["place3","reference"],
+        ["place4","checked_out"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-01","place2"],
+        ["TUP-2","C3-01","place3"],
+        ["TUP-2","C4-02","place4"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["library_cdb3 / lend_info (2)"],
+      "inventoryRows": 19,
+      "digest": "2fd9464475099e38"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "5f7275e3b760efbc"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["library_cdb3 / lend_info (2)","domains (4)","element_column_set_domain (4)"],
+      "inventoryRows": 6,
+      "digest": "49dba915ba92d605"
+    },
+    {
+      "title": "Surfontologise column cells – d_i_no",
+      "tables": ["library_cdb3 / lend_info (2)","library_cdb3 / lend_info (2)","d_i_no (2)","d_i_no_values (2)"],
+      "inventoryRows": 13,
+      "digest": "eb23f37931bf9b6d"
+    },
+    {
+      "title": "Surfontologise column cells – d_l_period",
+      "tables": ["library_cdb3 / lend_info (2)","library_cdb3 / lend_info (2)","d_l_period (1)","d_l_period_values (1)"],
+      "inventoryRows": 15,
+      "digest": "81827e1776eae6bb"
+    },
+    {
+      "title": "Surfontologise column cells – d_reference",
+      "tables": ["library_cdb3 / lend_info (2)","library_cdb3 / lend_info (2)","d_reference (1)","d_reference_values (1)"],
+      "inventoryRows": 17,
+      "digest": "2a2e909ad9757232"
+    },
+    {
+      "title": "Surfontologise column cells – d_checked_out",
+      "tables": ["library_cdb3 / lend_info (2)","library_cdb3 / lend_info (2)","d_checked_out (2)","d_checked_out_values (2)"],
+      "inventoryRows": 19,
+      "digest": "128c1482887fded0"
+    },
+    {
+      "title": "Push down i_no",
+      "tables": ["d_i_no (2)","cells_in_columns (2)"],
+      "inventoryRows": 20,
+      "digest": "4903876a3f8fa481"
+    },
+    {
+      "title": "Push down l_period",
+      "tables": ["d_l_period (1)","cells_in_columns (2)","cells_in_columns (3)"],
+      "inventoryRows": 19,
+      "digest": "5e2b097cd44eabca"
+    },
+    {
+      "title": "Push down reference",
+      "tables": ["d_reference (1)","cells_in_columns (3)","cells_in_columns (4)"],
+      "inventoryRows": 18,
+      "digest": "1033780a2f93c49f"
+    },
+    {
+      "title": "Push down checked_out",
+      "tables": ["d_checked_out (2)","cells_in_columns (4)","cells_in_columns (6)"],
+      "inventoryRows": 17,
+      "digest": "955b05fed95f3eb2"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (6)","cells_in_columns (6)","column_objects (4)","column_objects_values (4)"],
+      "inventoryRows": 18,
+      "digest": "1b611a4fec9a1ed9"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["library_cdb3 / lend_info (2)","lend_info_tuples (2)","tuple_place_tuple_mapping (8)","column_to_generic_place_mapping (4)","object_source_provenance (8)"],
+      "inventoryRows": 24,
+      "digest": "e28cca03437c7f8b"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["lend_info_tuples (2)","cells_in_columns (6)","column_objects (4)","column_objects_values (4)","d_i_no_values (2)","d_l_period_values (1)","d_reference_values (1)","d_checked_out_values (2)","object_source_provenance (8)","column_to_generic_place_mapping (4)","domains (7)","pipelines (1)","datasets (1)","child_data_parent_dataset (15)","tables (15)","columns (41)","element_column_set_domain (4)","tuple_place_tuple_mapping (8)","table_kinds (4)","object_tables (8)","object_columns (20)","element_table_set_table_kind (11)","surfontologisations (5)","pushdowns (4)","tuple_arity_reductions (1)"],
+      "inventoryRows": 31,
+      "digest": "3b51580ee54eaa71"
+    }
+  ]
+}

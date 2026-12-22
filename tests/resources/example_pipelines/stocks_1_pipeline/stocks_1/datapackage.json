@@ -1,0 +1,65 @@
+{
+  "name": "stocks_1",
+  "title": "s1 (Miller 1998)",
+  "description": "One of the three relational schemas for stock prices in Miller 1998 (Figure 1, adapted from Miller 1993): s1, s2 and s3. s1 has one stock table with a row per company per date.",
+  "resources": [
+    {
+      "name": "stocks_1__stock",
+      "path": "stock/stock.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "company",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "company",
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987907073",
+        "data_table_page_version": 21,
+        "data_schema_page_id": "6987579672",
+        "data_schema_page_version": 7,
+        "dataset_path": "/stocks_1/",
+        "confluence_dataset_path": "/stock_schemas_s1_to_s3/stocks_1/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "7012581401",
+    "dataset_page_version": 3,
+    "dataset_schema_page_id": "7001112857",
+    "dataset_schema_page_version": 5,
+    "dataset_path": "/stocks_1/",
+    "confluence_dataset_path": "/stock_schemas_s1_to_s3/stocks_1/"
+  }
+}

@@ -1,0 +1,2 @@
+name,title,description
+euter,euter (Krishnamurthy 1991),"One of the three stock databases of Krishnamurthy, Litwin & Kent 1991 (euter, chwab and ource), each holding the closing price of each stock on each day. euter has a single relation r with a tuple per day per stock and its closing price."

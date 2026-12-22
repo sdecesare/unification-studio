@@ -1,0 +1,175 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise slsmn_num cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise territory cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down slsmn_num",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down territory",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "other_territories_tuples",
+      "headings": ["other_territories_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C2-01","COL-2"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/salesman_26/d_slsmn_num/d_slsmn_num"],
+        ["COL-2","/salesman_26/d_territory/d_territory"]
+      ]
+    },
+    {
+      "heading": "d_slsmn_num_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","S101"],
+        ["C1-02","S103"]
+      ]
+    },
+    {
+      "heading": "d_territory_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01","Texas"]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_slsmn_num","salesman_26","other_territories","cell","1","slsmn_num","1","S101"],
+        ["TUP-1","C2-01","COL-2","place2","d_territory","salesman_26","other_territories","cell","1","territory","2","Texas"],
+        ["TUP-2","C1-02","COL-1","place1","d_slsmn_num","salesman_26","other_territories","cell","2","slsmn_num","1","S103"],
+        ["TUP-2","C2-01","COL-2","place2","d_territory","salesman_26","other_territories","cell","2","territory","2","Texas"]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","slsmn_num"],
+        ["place2","territory"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-01","place2"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["salesman_26 / other_territories (2)"],
+      "inventoryRows": 19,
+      "digest": "bba8a5a70899ce37"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "e0f7628a18b54e37"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["salesman_26 / other_territories (2)","domains (2)","element_column_set_domain (2)"],
+      "inventoryRows": 6,
+      "digest": "f94d2ee43ab1890d"
+    },
+    {
+      "title": "Surfontologise column cells – d_slsmn_num",
+      "tables": ["salesman_26 / other_territories (2)","salesman_26 / other_territories (2)","d_slsmn_num (2)","d_slsmn_num_values (2)"],
+      "inventoryRows": 13,
+      "digest": "01f1b296ba8e3ea4"
+    },
+    {
+      "title": "Surfontologise column cells – d_territory",
+      "tables": ["salesman_26 / other_territories (2)","salesman_26 / other_territories (2)","d_territory (1)","d_territory_values (1)"],
+      "inventoryRows": 15,
+      "digest": "c65d2cced2f0e00f"
+    },
+    {
+      "title": "Push down slsmn_num",
+      "tables": ["d_slsmn_num (2)","cells_in_columns (2)"],
+      "inventoryRows": 16,
+      "digest": "b6b3afd88ad08e91"
+    },
+    {
+      "title": "Push down territory",
+      "tables": ["d_territory (1)","cells_in_columns (2)","cells_in_columns (3)"],
+      "inventoryRows": 15,
+      "digest": "9f5fcf36fa45b4e6"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (3)","cells_in_columns (3)","column_objects (2)","column_objects_values (2)"],
+      "inventoryRows": 16,
+      "digest": "16b052b06633a140"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["salesman_26 / other_territories (2)","other_territories_tuples (2)","tuple_place_tuple_mapping (4)","column_to_generic_place_mapping (2)","object_source_provenance (4)"],
+      "inventoryRows": 22,
+      "digest": "2935b68efbd3271b"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["other_territories_tuples (2)","cells_in_columns (3)","column_objects (2)","column_objects_values (2)","d_slsmn_num_values (2)","d_territory_values (1)","object_source_provenance (4)","column_to_generic_place_mapping (2)","domains (5)","pipelines (1)","datasets (1)","child_data_parent_dataset (11)","tables (11)","columns (31)","element_column_set_domain (2)","tuple_place_tuple_mapping (4)","table_kinds (4)","object_tables (6)","object_columns (14)","element_table_set_table_kind (7)","surfontologisations (3)","pushdowns (2)","tuple_arity_reductions (1)"],
+      "inventoryRows": 27,
+      "digest": "aa97204464f4fef6"
+    }
+  ]
+}

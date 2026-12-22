@@ -1,0 +1,64 @@
+{
+  "name": "univ_d",
+  "title": "univ-D (Lakshmanan 1996)",
+  "description": "One of the four databases of the federation in Lakshmanan, Sadri & Subramanian 1996 (Figure 2: univ-A, univ-B, univ-C and univ-D), each recording salary floors by employee category and department. univ-D has one relation salInfo with a row per department and a column per category.",
+  "resources": [
+    {
+      "name": "univ_d__sal_info",
+      "path": "sal_info/sal_info.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "dept",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "prof",
+            "type": "integer",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "assoc_prof",
+            "type": "integer",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "dept"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987513859",
+        "data_table_page_version": 21,
+        "data_schema_page_id": "6988366031",
+        "data_schema_page_version": 7,
+        "dataset_path": "/univ_d/",
+        "confluence_dataset_path": "/federation_of_four_university_databases/univ_d/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "7013466113",
+    "dataset_page_version": 3,
+    "dataset_schema_page_id": "7001112824",
+    "dataset_schema_page_version": 5,
+    "dataset_path": "/univ_d/",
+    "confluence_dataset_path": "/federation_of_four_university_databases/univ_d/"
+  }
+}

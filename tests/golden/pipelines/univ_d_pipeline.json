@@ -1,0 +1,216 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise dept cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise prof cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise assoc_prof cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down dept",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down prof",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down assoc_prof",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "sal_info_tuples",
+      "headings": ["sal_info_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/univ_d/d_dept/d_dept"],
+        ["COL-2","/univ_d/d_prof/d_prof"],
+        ["COL-3","/univ_d/d_assoc_prof/d_assoc_prof"]
+      ]
+    },
+    {
+      "heading": "d_dept_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","cs"],
+        ["C1-02","math"]
+      ]
+    },
+    {
+      "heading": "d_prof_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01",75000],
+        ["C2-02",60000]
+      ]
+    },
+    {
+      "heading": "d_assoc_prof_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01",60000],
+        ["C3-02",45000]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_dept","univ_d","sal_info","cell","1","dept","1","cs"],
+        ["TUP-1","C2-01","COL-2","place2","d_prof","univ_d","sal_info","cell","1","prof","2",75000],
+        ["TUP-1","C3-01","COL-3","place3","d_assoc_prof","univ_d","sal_info","cell","1","assoc_prof","3",60000],
+        ["TUP-2","C1-02","COL-1","place1","d_dept","univ_d","sal_info","cell","2","dept","1","math"],
+        ["TUP-2","C2-02","COL-2","place2","d_prof","univ_d","sal_info","cell","2","prof","2",60000],
+        ["TUP-2","C3-02","COL-3","place3","d_assoc_prof","univ_d","sal_info","cell","2","assoc_prof","3",45000]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","dept"],
+        ["place2","prof"],
+        ["place3","assoc_prof"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-02","place2"],
+        ["TUP-2","C3-02","place3"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["univ_d / sal_info (2)"],
+      "inventoryRows": 19,
+      "digest": "d30c35da4f18f5e3"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "9a15a074e5526af9"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["univ_d / sal_info (2)","domains (3)","element_column_set_domain (3)"],
+      "inventoryRows": 6,
+      "digest": "43b69497f873f88c"
+    },
+    {
+      "title": "Surfontologise column cells – d_dept",
+      "tables": ["univ_d / sal_info (2)","univ_d / sal_info (2)","d_dept (2)","d_dept_values (2)"],
+      "inventoryRows": 13,
+      "digest": "bcc320b437a90a8c"
+    },
+    {
+      "title": "Surfontologise column cells – d_prof",
+      "tables": ["univ_d / sal_info (2)","univ_d / sal_info (2)","d_prof (2)","d_prof_values (2)"],
+      "inventoryRows": 15,
+      "digest": "2f5dc1bfee0204d5"
+    },
+    {
+      "title": "Surfontologise column cells – d_assoc_prof",
+      "tables": ["univ_d / sal_info (2)","univ_d / sal_info (2)","d_assoc_prof (2)","d_assoc_prof_values (2)"],
+      "inventoryRows": 17,
+      "digest": "384b6fa601fb567d"
+    },
+    {
+      "title": "Push down dept",
+      "tables": ["d_dept (2)","cells_in_columns (2)"],
+      "inventoryRows": 18,
+      "digest": "190546b4737345fd"
+    },
+    {
+      "title": "Push down prof",
+      "tables": ["d_prof (2)","cells_in_columns (2)","cells_in_columns (4)"],
+      "inventoryRows": 17,
+      "digest": "0649c0fbcb36d6b3"
+    },
+    {
+      "title": "Push down assoc_prof",
+      "tables": ["d_assoc_prof (2)","cells_in_columns (4)","cells_in_columns (6)"],
+      "inventoryRows": 16,
+      "digest": "f231cdc18ff70af6"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (6)","cells_in_columns (6)","column_objects (3)","column_objects_values (3)"],
+      "inventoryRows": 17,
+      "digest": "30d8bc3c02753e76"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["univ_d / sal_info (2)","sal_info_tuples (2)","tuple_place_tuple_mapping (6)","column_to_generic_place_mapping (3)","object_source_provenance (6)"],
+      "inventoryRows": 23,
+      "digest": "73289136f6e49b4d"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["sal_info_tuples (2)","cells_in_columns (6)","column_objects (3)","column_objects_values (3)","d_dept_values (2)","d_prof_values (2)","d_assoc_prof_values (2)","object_source_provenance (6)","column_to_generic_place_mapping (3)","domains (6)","pipelines (1)","datasets (1)","child_data_parent_dataset (13)","tables (13)","columns (36)","element_column_set_domain (3)","tuple_place_tuple_mapping (6)","table_kinds (4)","object_tables (7)","object_columns (17)","element_table_set_table_kind (9)","surfontologisations (4)","pushdowns (3)","tuple_arity_reductions (1)"],
+      "inventoryRows": 29,
+      "digest": "5bfe0e202db957a9"
+    }
+  ]
+}

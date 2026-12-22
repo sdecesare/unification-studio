@@ -1,0 +1,6 @@
+field_name,type,format,max_length,required,primary_key_ordinal,missing_values
+i_no,string,,,,1,
+id,string,,,,,"[""""]"
+day,string,,,,,"[""""]"
+month,string,,,,,"[""""]"
+year,string,,,,,"[""""]"

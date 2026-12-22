@@ -1,0 +1,1353 @@
+[
+  {
+    "title": "Load",
+    "description": "Load the original tables.",
+    "sections": [
+      {
+        "label": "",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","prof","assoc_prof"],
+            "rows": [
+              ["cs",75000,60000],
+              ["math",60000,45000]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","load","","","","Load the original tables."],
+        ["pipeline","","univ_d_pipeline","loaded","","load",""],
+        ["dataset","","univ_d","loaded","","load",""],
+        ["catalogue table","","domains","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","pipelines","loaded","","none","Loaded 1 catalogue row."],
+        ["catalogue table","","datasets","loaded","","none","Loaded 1 catalogue row."],
+        ["catalogue table","","child_data_parent_dataset","loaded","","none","Loaded 1 catalogue row."],
+        ["catalogue table","","tables","loaded","","none","Loaded 1 catalogue row."],
+        ["catalogue table","","columns","loaded","","none","Loaded 3 catalogue rows."],
+        ["catalogue table","","element_column_set_domain","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","tuple_place_tuple_mapping","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","table_kinds","loaded","","none","Loaded 4 catalogue rows."],
+        ["catalogue table","","object_tables","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","object_columns","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","element_table_set_table_kind","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","surfontologisations","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","pushdowns","loaded","","none","No rows for this pipeline yet."],
+        ["catalogue table","","tuple_arity_reductions","loaded","","none","No rows for this pipeline yet."],
+        ["table","","sal_info","loaded","","load",""]
+      ]
+    }
+  },
+  {
+    "title": "Build catalogue",
+    "description": "Build the catalogue from the loaded source tables.",
+    "sections": [
+      {
+        "label": "",
+        "tables": [
+          {
+            "heading": "pipelines",
+            "headings": ["pipeline_names"],
+            "rows": [
+              ["univ_d_pipeline"]
+            ]
+          },
+          {
+            "heading": "datasets",
+            "headings": ["pipeline_names","dataset_names"],
+            "rows": [
+              ["univ_d_pipeline","univ_d"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","build_catalogue","","load","","Build the catalogue from the loaded source tables."],
+        ["catalogue table","","domains","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","pipelines","retained","load","build_catalogue","Filled for this pipeline."],
+        ["catalogue table","","datasets","retained","load","build_catalogue","Filled for this pipeline."],
+        ["catalogue table","","child_data_parent_dataset","retained","load","none","Retained from load; recorded in the catalogue."],
+        ["catalogue table","","tables","retained","load","none","Retained from load; recorded in the catalogue."],
+        ["catalogue table","","columns","retained","load","none","Retained from load; recorded in the catalogue."],
+        ["catalogue table","","element_column_set_domain","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","tuple_place_tuple_mapping","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","table_kinds","retained","load","none","Retained from load; recorded in the catalogue."],
+        ["catalogue table","","object_tables","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","object_columns","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","element_table_set_table_kind","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","surfontologisations","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","pushdowns","retained","load","none","No rows for this pipeline yet."],
+        ["catalogue table","","tuple_arity_reductions","retained","load","none","No rows for this pipeline yet."],
+        ["table","","sal_info","retained","","load","Loaded source table from which the catalogue is built."]
+      ]
+    }
+  },
+  {
+    "title": "Specify domains",
+    "description": "Record the domain assignments without changing the source tables.",
+    "sections": [
+      {
+        "label": "Source tables",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","prof","assoc_prof"],
+            "rows": [
+              ["cs",75000,60000],
+              ["math",60000,45000]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Domain assignments",
+        "tables": [
+          {
+            "heading": "domains",
+            "headings": ["domain_names"],
+            "rows": [
+              ["d_dept"],
+              ["d_sal_floor"]
+            ]
+          },
+          {
+            "heading": "element_column_set_domain",
+            "headings": ["pipeline_names","dataset_paths","table_names","column_names","domain_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","dept","d_dept","specify_domains",""],
+              ["univ_d_pipeline","/univ_d/","sal_info","prof","d_sal_floor","specify_domains",""],
+              ["univ_d_pipeline","/univ_d/","sal_info","assoc_prof","d_sal_floor","specify_domains",""]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","specify_domains","","","","Record the domain assignments without changing the source tables."],
+        ["catalogue table","","domains","retained","load","specify_domains","Added 2 rows (d_dept, d_sal_floor)."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","element_column_set_domain","retained","load","specify_domains","Added 3 rows (/univ_d/sal_info.dept (d_dept), /univ_d/sal_info.prof (d_sal_floor), /univ_d/sal_info.assoc_prof (d_sal_floor))."],
+        ["table","","sal_info","retained","load","specify_domains",""]
+      ]
+    }
+  },
+  {
+    "title": "Push down column names",
+    "description": "Selected names become cell values in the d_category domain.",
+    "sections": [
+      {
+        "label": "Before",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","prof","assoc_prof"],
+            "rows": [
+              ["cs",75000,60000],
+              ["math",60000,45000]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["cs",75000,"prof"],
+              ["math",60000,"prof"],
+              ["cs",60000,"assoc_prof"],
+              ["math",45000,"assoc_prof"]
+            ]
+          },
+          {
+            "heading": "domains",
+            "headings": ["domain_names"],
+            "rows": [
+              ["d_dept"],
+              ["d_sal_floor"],
+              ["d_category"]
+            ]
+          },
+          {
+            "heading": "element_column_set_domain",
+            "headings": ["pipeline_names","dataset_paths","table_names","column_names","domain_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","dept","d_dept","specify_domains",""],
+              ["univ_d_pipeline","/univ_d/","sal_info","prof","d_sal_floor","specify_domains","push_down_column_names"],
+              ["univ_d_pipeline","/univ_d/","sal_info","assoc_prof","d_sal_floor","specify_domains","push_down_column_names"],
+              ["univ_d_pipeline","/univ_d/","sal_info","sal_floor","d_sal_floor","push_down_column_names",""],
+              ["univ_d_pipeline","/univ_d/","sal_info","category","d_category","push_down_column_names",""]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","push_down_column_names","","","","Selected names become cell values in the d_category domain."],
+        ["catalogue table","","domains","retained","specify_domains","push_down_column_names","Added 1 row (d_category)."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","columns","retained","load","none","Added 2 rows (/univ_d/sal_info.sal_floor (integer), /univ_d/sal_info.category (string)). Retired 2 rows (/univ_d/sal_info.prof (integer), /univ_d/sal_info.assoc_prof (integer)). Inventory only."],
+        ["catalogue table","","element_column_set_domain","retained","specify_domains","push_down_column_names","Added 2 rows (/univ_d/sal_info.sal_floor (d_sal_floor), /univ_d/sal_info.category (d_category)). Retired 2 rows (/univ_d/sal_info.prof (d_sal_floor), /univ_d/sal_info.assoc_prof (d_sal_floor))."],
+        ["table","","sal_info","retained","load","push_down_column_names",""]
+      ]
+    }
+  },
+  {
+    "title": "Surfontologise column cells – d_dept",
+    "description": "Surfontologise the cells in this column using the d_dept domain. Equal domain values reuse identifiers already assigned in earlier columns.",
+    "sections": [
+      {
+        "label": "Before — dept cells",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["cs",75000,"prof"],
+              ["math",60000,"prof"],
+              ["cs",60000,"assoc_prof"],
+              ["math",45000,"assoc_prof"]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After — dept cells",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["C1-01",75000,"prof"],
+              ["C1-02",60000,"prof"],
+              ["C1-01",60000,"assoc_prof"],
+              ["C1-02",45000,"assoc_prof"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [1,0,"math"],
+              [2,0,"cs"],
+              [3,0,"math"]
+            ]
+          },
+          {
+            "heading": "d_dept",
+            "headings": ["d_dept"],
+            "rows": [
+              ["C1-01"],
+              ["C1-02"]
+            ]
+          },
+          {
+            "heading": "d_dept_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["C1-01","cs"],
+              ["C1-02","math"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","surfontologise_d_dept","","","","Surfontologise the cells in this column using the d_dept domain. Equal domain values reuse identifiers already assigned in earlier columns."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","load","none","Added 2 rows (/univ_d/d_dept, /univ_d/d_dept_values). Inventory only."],
+        ["catalogue table","","tables","retained","load","none","Added 2 rows (/univ_d/d_dept, /univ_d/d_dept_values). Inventory only."],
+        ["catalogue table","","columns","retained","push_down_column_names","none","Added 4 rows (/univ_d/sal_info.dept (bie-ids), /univ_d/d_dept.d_dept (bie-ids), /univ_d/d_dept_values.bie_ids (bie-ids), /univ_d/d_dept_values.values (string)). Retired 1 row (/univ_d/sal_info.dept (string)). Inventory only."],
+        ["catalogue table","","object_tables","retained","load","none","Added 1 row (/univ_d/d_dept). Inventory only."],
+        ["catalogue table","","object_columns","retained","load","none","Added 3 rows (/univ_d/sal_info.dept (bie-ids), /univ_d/d_dept.d_dept (bie-ids), /univ_d/d_dept_values.bie_ids (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","load","none","Added 2 rows (/univ_d/d_dept, /univ_d/d_dept_values). Inventory only."],
+        ["catalogue table","","surfontologisations","retained","load","none","Added 1 row (/univ_d/sal_info.dept). Inventory only."],
+        ["table","","sal_info","retained","push_down_column_names","surfontologise_d_dept",""],
+        ["table","reference objects","d_dept","constructed","","surfontologise_d_dept",""],
+        ["table","reference object-to-value mapping","d_dept_values","constructed","","surfontologise_d_dept",""]
+      ]
+    }
+  },
+  {
+    "title": "Surfontologise column cells – d_sal_floor",
+    "description": "Surfontologise the cells in this column using the d_sal_floor domain. Equal domain values reuse identifiers already assigned in earlier columns.",
+    "sections": [
+      {
+        "label": "Before — sal_floor cells",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["C1-01",75000,"prof"],
+              ["C1-02",60000,"prof"],
+              ["C1-01",60000,"assoc_prof"],
+              ["C1-02",45000,"assoc_prof"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [1,0,"math"],
+              [2,0,"cs"],
+              [3,0,"math"]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After — sal_floor cells",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["C1-01","C2-01","prof"],
+              ["C1-02","C2-02","prof"],
+              ["C1-01","C2-02","assoc_prof"],
+              ["C1-02","C2-03","assoc_prof"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [0,1,75000],
+              [1,0,"math"],
+              [1,1,60000],
+              [2,0,"cs"],
+              [2,1,60000],
+              [3,0,"math"],
+              [3,1,45000]
+            ]
+          },
+          {
+            "heading": "d_sal_floor",
+            "headings": ["d_sal_floor"],
+            "rows": [
+              ["C2-01"],
+              ["C2-02"],
+              ["C2-03"]
+            ]
+          },
+          {
+            "heading": "d_sal_floor_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["C2-01",75000],
+              ["C2-02",60000],
+              ["C2-03",45000]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","surfontologise_d_sal_floor","","","","Surfontologise the cells in this column using the d_sal_floor domain. Equal domain values reuse identifiers already assigned in earlier columns."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","surfontologise_d_dept","none","Added 2 rows (/univ_d/d_sal_floor, /univ_d/d_sal_floor_values). Inventory only."],
+        ["catalogue table","","tables","retained","surfontologise_d_dept","none","Added 2 rows (/univ_d/d_sal_floor, /univ_d/d_sal_floor_values). Inventory only."],
+        ["catalogue table","","columns","retained","surfontologise_d_dept","none","Added 4 rows (/univ_d/sal_info.sal_floor (bie-ids), /univ_d/d_sal_floor.d_sal_floor (bie-ids), /univ_d/d_sal_floor_values.bie_ids (bie-ids), /univ_d/d_sal_floor_values.values (integer)). Retired 1 row (/univ_d/sal_info.sal_floor (integer)). Inventory only."],
+        ["catalogue table","","object_tables","retained","surfontologise_d_dept","none","Added 1 row (/univ_d/d_sal_floor). Inventory only."],
+        ["catalogue table","","object_columns","retained","surfontologise_d_dept","none","Added 3 rows (/univ_d/sal_info.sal_floor (bie-ids), /univ_d/d_sal_floor.d_sal_floor (bie-ids), /univ_d/d_sal_floor_values.bie_ids (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","surfontologise_d_dept","none","Added 2 rows (/univ_d/d_sal_floor, /univ_d/d_sal_floor_values). Inventory only."],
+        ["catalogue table","","surfontologisations","retained","surfontologise_d_dept","none","Added 1 row (/univ_d/sal_info.sal_floor). Inventory only."],
+        ["table","","sal_info","retained","surfontologise_d_dept","surfontologise_d_sal_floor",""],
+        ["table","reference objects","d_dept","retained","","surfontologise_d_dept",""],
+        ["table","reference object-to-value mapping","d_dept_values","retained","","surfontologise_d_dept",""],
+        ["table","reference objects","d_sal_floor","constructed","","surfontologise_d_sal_floor",""],
+        ["table","reference object-to-value mapping","d_sal_floor_values","constructed","","surfontologise_d_sal_floor",""]
+      ]
+    }
+  },
+  {
+    "title": "Surfontologise column cells – d_category",
+    "description": "Surfontologise the cells in this column using the d_category domain. Equal domain values reuse identifiers already assigned in earlier columns.",
+    "sections": [
+      {
+        "label": "Before — category cells",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["C1-01","C2-01","prof"],
+              ["C1-02","C2-02","prof"],
+              ["C1-01","C2-02","assoc_prof"],
+              ["C1-02","C2-03","assoc_prof"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [0,1,75000],
+              [1,0,"math"],
+              [1,1,60000],
+              [2,0,"cs"],
+              [2,1,60000],
+              [3,0,"math"],
+              [3,1,45000]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After — category cells",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["C1-01","C2-01","C3-01"],
+              ["C1-02","C2-02","C3-01"],
+              ["C1-01","C2-02","C3-02"],
+              ["C1-02","C2-03","C3-02"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [0,1,75000],
+              [0,2,"prof"],
+              [1,0,"math"],
+              [1,1,60000],
+              [1,2,"prof"],
+              [2,0,"cs"],
+              [2,1,60000],
+              [2,2,"assoc_prof"],
+              [3,0,"math"],
+              [3,1,45000],
+              [3,2,"assoc_prof"]
+            ]
+          },
+          {
+            "heading": "d_category",
+            "headings": ["d_category"],
+            "rows": [
+              ["C3-01"],
+              ["C3-02"]
+            ]
+          },
+          {
+            "heading": "d_category_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["C3-01","prof"],
+              ["C3-02","assoc_prof"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","surfontologise_d_category","","","","Surfontologise the cells in this column using the d_category domain. Equal domain values reuse identifiers already assigned in earlier columns."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","surfontologise_d_sal_floor","none","Added 2 rows (/univ_d/d_category, /univ_d/d_category_values). Inventory only."],
+        ["catalogue table","","tables","retained","surfontologise_d_sal_floor","none","Added 2 rows (/univ_d/d_category, /univ_d/d_category_values). Inventory only."],
+        ["catalogue table","","columns","retained","surfontologise_d_sal_floor","none","Added 4 rows (/univ_d/sal_info.category (bie-ids), /univ_d/d_category.d_category (bie-ids), /univ_d/d_category_values.bie_ids (bie-ids), /univ_d/d_category_values.values (string)). Retired 1 row (/univ_d/sal_info.category (string)). Inventory only."],
+        ["catalogue table","","object_tables","retained","surfontologise_d_sal_floor","none","Added 2 rows (/univ_d/sal_info, /univ_d/d_category). Inventory only."],
+        ["catalogue table","","object_columns","retained","surfontologise_d_sal_floor","none","Added 3 rows (/univ_d/sal_info.category (bie-ids), /univ_d/d_category.d_category (bie-ids), /univ_d/d_category_values.bie_ids (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","surfontologise_d_sal_floor","none","Added 2 rows (/univ_d/d_category, /univ_d/d_category_values). Inventory only."],
+        ["catalogue table","","surfontologisations","retained","surfontologise_d_sal_floor","none","Added 1 row (/univ_d/sal_info.category). Inventory only."],
+        ["table","","sal_info","retained","surfontologise_d_sal_floor","surfontologise_d_category",""],
+        ["table","reference objects","d_dept","retained","","surfontologise_d_dept",""],
+        ["table","reference object-to-value mapping","d_dept_values","retained","","surfontologise_d_dept",""],
+        ["table","reference objects","d_sal_floor","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference object-to-value mapping","d_sal_floor_values","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference objects","d_category","constructed","","surfontologise_d_category",""],
+        ["table","reference object-to-value mapping","d_category_values","constructed","","surfontologise_d_category",""]
+      ]
+    }
+  },
+  {
+    "title": "Push down dept",
+    "description": "Push down the reference objects table column as a catalogue path and retire its carrier. The source table stays intact.",
+    "sections": [
+      {
+        "label": "Before",
+        "tables": [
+          {
+            "heading": "d_dept",
+            "headings": ["d_dept"],
+            "rows": [
+              ["C1-01"],
+              ["C1-02"]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After",
+        "tables": [
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","/univ_d/d_dept/d_dept"],
+              ["C1-02","/univ_d/d_dept/d_dept"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","push_down_dept","","","","Push down the reference objects table column as a catalogue path and retire its carrier. The source table stays intact."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","surfontologise_d_category","none","Added 1 row (/univ_d/cells_in_columns). Retired 1 row (/univ_d/d_dept). Inventory only."],
+        ["catalogue table","","tables","retained","surfontologise_d_category","none","Added 1 row (/univ_d/cells_in_columns). Retired 1 row (/univ_d/d_dept). Inventory only."],
+        ["catalogue table","","columns","retained","surfontologise_d_category","none","Added 2 rows (/univ_d/cells_in_columns.cells (bie-ids), /univ_d/cells_in_columns.columns (string)). Retired 1 row (/univ_d/d_dept.d_dept (bie-ids)). Inventory only."],
+        ["catalogue table","","object_tables","retained","surfontologise_d_category","none","Retired 1 row (/univ_d/d_dept). Inventory only."],
+        ["catalogue table","","object_columns","retained","surfontologise_d_category","none","Added 1 row (/univ_d/cells_in_columns.cells (bie-ids)). Retired 1 row (/univ_d/d_dept.d_dept (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","surfontologise_d_category","none","Retired 1 row (/univ_d/d_dept). Inventory only."],
+        ["catalogue table","","pushdowns","retained","load","none","Added 1 row (/univ_d/d_dept.d_dept). Inventory only."],
+        ["table","","sal_info","retained","","surfontologise_d_category",""],
+        ["table","reference objects","d_dept","retired","surfontologise_d_dept","push_down_dept",""],
+        ["table","reference object-to-value mapping","d_dept_values","retained","","surfontologise_d_dept",""],
+        ["table","reference objects","d_sal_floor","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference object-to-value mapping","d_sal_floor_values","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference objects","d_category","retained","","surfontologise_d_category",""],
+        ["table","reference object-to-value mapping","d_category_values","retained","","surfontologise_d_category",""],
+        ["table","","cells_in_columns","constructed","","push_down_dept",""]
+      ]
+    }
+  },
+  {
+    "title": "Push down sal_floor",
+    "description": "Push down the reference objects table column as a catalogue path and retire its carrier. The source table stays intact.",
+    "sections": [
+      {
+        "label": "Before",
+        "tables": [
+          {
+            "heading": "d_sal_floor",
+            "headings": ["d_sal_floor"],
+            "rows": [
+              ["C2-01"],
+              ["C2-02"],
+              ["C2-03"]
+            ]
+          },
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","/univ_d/d_dept/d_dept"],
+              ["C1-02","/univ_d/d_dept/d_dept"]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After",
+        "tables": [
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","/univ_d/d_dept/d_dept"],
+              ["C1-02","/univ_d/d_dept/d_dept"],
+              ["C2-01","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-02","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-03","/univ_d/d_sal_floor/d_sal_floor"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","push_down_sal_floor","","","","Push down the reference objects table column as a catalogue path and retire its carrier. The source table stays intact."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","push_down_dept","none","Retired 1 row (/univ_d/d_sal_floor). Inventory only."],
+        ["catalogue table","","tables","retained","push_down_dept","none","Retired 1 row (/univ_d/d_sal_floor). Inventory only."],
+        ["catalogue table","","columns","retained","push_down_dept","none","Retired 1 row (/univ_d/d_sal_floor.d_sal_floor (bie-ids)). Inventory only."],
+        ["catalogue table","","object_tables","retained","push_down_dept","none","Retired 1 row (/univ_d/d_sal_floor). Inventory only."],
+        ["catalogue table","","object_columns","retained","push_down_dept","none","Retired 1 row (/univ_d/d_sal_floor.d_sal_floor (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","push_down_dept","none","Retired 1 row (/univ_d/d_sal_floor). Inventory only."],
+        ["catalogue table","","pushdowns","retained","push_down_dept","none","Added 1 row (/univ_d/d_sal_floor.d_sal_floor). Inventory only."],
+        ["table","","sal_info","retained","","surfontologise_d_category",""],
+        ["table","reference object-to-value mapping","d_dept_values","retained","","surfontologise_d_dept",""],
+        ["table","reference objects","d_sal_floor","retired","surfontologise_d_sal_floor","push_down_sal_floor",""],
+        ["table","reference object-to-value mapping","d_sal_floor_values","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference objects","d_category","retained","","surfontologise_d_category",""],
+        ["table","reference object-to-value mapping","d_category_values","retained","","surfontologise_d_category",""],
+        ["table","","cells_in_columns","retained","push_down_dept","push_down_sal_floor",""]
+      ]
+    }
+  },
+  {
+    "title": "Push down category",
+    "description": "Push down the reference objects table column as a catalogue path and retire its carrier. The source table stays intact.",
+    "sections": [
+      {
+        "label": "Before",
+        "tables": [
+          {
+            "heading": "d_category",
+            "headings": ["d_category"],
+            "rows": [
+              ["C3-01"],
+              ["C3-02"]
+            ]
+          },
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","/univ_d/d_dept/d_dept"],
+              ["C1-02","/univ_d/d_dept/d_dept"],
+              ["C2-01","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-02","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-03","/univ_d/d_sal_floor/d_sal_floor"]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After",
+        "tables": [
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","/univ_d/d_dept/d_dept"],
+              ["C1-02","/univ_d/d_dept/d_dept"],
+              ["C2-01","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-02","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-03","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C3-01","/univ_d/d_category/d_category"],
+              ["C3-02","/univ_d/d_category/d_category"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","push_down_category","","","","Push down the reference objects table column as a catalogue path and retire its carrier. The source table stays intact."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","push_down_sal_floor","none","Retired 1 row (/univ_d/d_category). Inventory only."],
+        ["catalogue table","","tables","retained","push_down_sal_floor","none","Retired 1 row (/univ_d/d_category). Inventory only."],
+        ["catalogue table","","columns","retained","push_down_sal_floor","none","Retired 1 row (/univ_d/d_category.d_category (bie-ids)). Inventory only."],
+        ["catalogue table","","object_tables","retained","push_down_sal_floor","none","Retired 1 row (/univ_d/d_category). Inventory only."],
+        ["catalogue table","","object_columns","retained","push_down_sal_floor","none","Retired 1 row (/univ_d/d_category.d_category (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","push_down_sal_floor","none","Retired 1 row (/univ_d/d_category). Inventory only."],
+        ["catalogue table","","pushdowns","retained","push_down_sal_floor","none","Added 1 row (/univ_d/d_category.d_category). Inventory only."],
+        ["table","","sal_info","retained","","surfontologise_d_category",""],
+        ["table","reference object-to-value mapping","d_dept_values","retained","","surfontologise_d_dept",""],
+        ["table","reference object-to-value mapping","d_sal_floor_values","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference objects","d_category","retired","surfontologise_d_category","push_down_category",""],
+        ["table","reference object-to-value mapping","d_category_values","retained","","surfontologise_d_category",""],
+        ["table","","cells_in_columns","retained","push_down_sal_floor","push_down_category",""]
+      ]
+    }
+  },
+  {
+    "title": "Surfontologise columns",
+    "description": "Surfontologise columns",
+    "sections": [
+      {
+        "label": "Before",
+        "tables": [
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","/univ_d/d_dept/d_dept"],
+              ["C1-02","/univ_d/d_dept/d_dept"],
+              ["C2-01","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-02","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C2-03","/univ_d/d_sal_floor/d_sal_floor"],
+              ["C3-01","/univ_d/d_category/d_category"],
+              ["C3-02","/univ_d/d_category/d_category"]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After",
+        "tables": [
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","COL-1"],
+              ["C1-02","COL-1"],
+              ["C2-01","COL-2"],
+              ["C2-02","COL-2"],
+              ["C2-03","COL-2"],
+              ["C3-01","COL-3"],
+              ["C3-02","COL-3"]
+            ]
+          },
+          {
+            "heading": "column_objects",
+            "headings": ["column_objects"],
+            "rows": [
+              ["COL-1"],
+              ["COL-2"],
+              ["COL-3"]
+            ]
+          },
+          {
+            "heading": "column_objects_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["COL-1","/univ_d/d_dept/d_dept"],
+              ["COL-2","/univ_d/d_sal_floor/d_sal_floor"],
+              ["COL-3","/univ_d/d_category/d_category"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","surfontologise_columns","","","","Surfontologise columns"],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","push_down_category","none","Added 2 rows (/univ_d/column_objects, /univ_d/column_objects_values). Inventory only."],
+        ["catalogue table","","tables","retained","push_down_category","none","Added 2 rows (/univ_d/column_objects, /univ_d/column_objects_values). Inventory only."],
+        ["catalogue table","","columns","retained","push_down_category","none","Added 4 rows (/univ_d/cells_in_columns.columns (bie-ids), /univ_d/column_objects.column_objects (bie-ids), /univ_d/column_objects_values.bie_ids (bie-ids), /univ_d/column_objects_values.values (string)). Retired 1 row (/univ_d/cells_in_columns.columns (string)). Inventory only."],
+        ["catalogue table","","object_tables","retained","push_down_category","none","Added 2 rows (/univ_d/cells_in_columns, /univ_d/column_objects). Inventory only."],
+        ["catalogue table","","object_columns","retained","push_down_category","none","Added 3 rows (/univ_d/cells_in_columns.columns (bie-ids), /univ_d/column_objects.column_objects (bie-ids), /univ_d/column_objects_values.bie_ids (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","push_down_category","none","Added 2 rows (/univ_d/column_objects, /univ_d/column_objects_values). Inventory only."],
+        ["catalogue table","","surfontologisations","retained","surfontologise_d_category","none","Added 1 row (/univ_d/cells_in_columns.columns). Inventory only."],
+        ["table","","sal_info","retained","","surfontologise_d_category",""],
+        ["table","reference object-to-value mapping","d_dept_values","retained","","surfontologise_d_dept",""],
+        ["table","reference object-to-value mapping","d_sal_floor_values","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference object-to-value mapping","d_category_values","retained","","surfontologise_d_category",""],
+        ["table","","cells_in_columns","retained","push_down_category","surfontologise_columns",""],
+        ["table","reference objects","column_objects","constructed","","surfontologise_columns",""],
+        ["table","reference object-to-value mapping","column_objects_values","constructed","","surfontologise_columns",""]
+      ]
+    }
+  },
+  {
+    "title": "Tuple arity reduction",
+    "description": "Tuple arity reduction",
+    "sections": [
+      {
+        "label": "Before",
+        "tables": [
+          {
+            "heading": "univ_d / sal_info",
+            "headings": ["dept","sal_floor","category"],
+            "rows": [
+              ["C1-01","C2-01","C3-01"],
+              ["C1-02","C2-02","C3-01"],
+              ["C1-01","C2-02","C3-02"],
+              ["C1-02","C2-03","C3-02"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [0,1,75000],
+              [0,2,"prof"],
+              [1,0,"math"],
+              [1,1,60000],
+              [1,2,"prof"],
+              [2,0,"cs"],
+              [2,1,60000],
+              [2,2,"assoc_prof"],
+              [3,0,"math"],
+              [3,1,45000],
+              [3,2,"assoc_prof"]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "After",
+        "tables": [
+          {
+            "heading": "sal_info_tuples",
+            "headings": ["sal_info_tuples"],
+            "rows": [
+              ["TUP-1"],
+              ["TUP-2"],
+              ["TUP-3"],
+              ["TUP-4"]
+            ]
+          },
+          {
+            "heading": "tuple_place_tuple_mapping",
+            "headings": ["tuples","objects","places"],
+            "rows": [
+              ["TUP-1","C1-01","place1"],
+              ["TUP-1","C2-01","place2"],
+              ["TUP-1","C3-01","place3"],
+              ["TUP-2","C1-02","place1"],
+              ["TUP-2","C2-02","place2"],
+              ["TUP-2","C3-01","place3"],
+              ["TUP-3","C1-01","place1"],
+              ["TUP-3","C2-02","place2"],
+              ["TUP-3","C3-02","place3"],
+              ["TUP-4","C1-02","place1"],
+              ["TUP-4","C2-03","place2"],
+              ["TUP-4","C3-02","place3"]
+            ]
+          },
+          {
+            "heading": "column_to_generic_place_mapping",
+            "headings": ["generic_places","columns"],
+            "rows": [
+              ["place1","dept"],
+              ["place2","sal_floor"],
+              ["place3","category"]
+            ]
+          },
+          {
+            "heading": "object_source_provenance",
+            "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+            "rows": [
+              ["TUP-1","C1-01","COL-1","place1","d_dept","univ_d","sal_info","cell","1","dept","1","cs"],
+              ["TUP-1","C2-01","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","1","prof","2",75000],
+              ["TUP-1","C3-01","COL-3","place3","d_category","univ_d","sal_info","column header","","prof","2","prof"],
+              ["TUP-2","C1-02","COL-1","place1","d_dept","univ_d","sal_info","cell","2","dept","1","math"],
+              ["TUP-2","C2-02","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","2","prof","2",60000],
+              ["TUP-2","C3-01","COL-3","place3","d_category","univ_d","sal_info","column header","","prof","2","prof"],
+              ["TUP-3","C1-01","COL-1","place1","d_dept","univ_d","sal_info","cell","1","dept","1","cs"],
+              ["TUP-3","C2-02","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","1","assoc_prof","3",60000],
+              ["TUP-3","C3-02","COL-3","place3","d_category","univ_d","sal_info","column header","","assoc_prof","3","assoc_prof"],
+              ["TUP-4","C1-02","COL-1","place1","d_dept","univ_d","sal_info","cell","2","dept","1","math"],
+              ["TUP-4","C2-03","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","2","assoc_prof","3",45000],
+              ["TUP-4","C3-02","COL-3","place3","d_category","univ_d","sal_info","column header","","assoc_prof","3","assoc_prof"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","","tuple_arity_reduction","","","","Tuple arity reduction"],
+        ["catalogue table","","domains","retained","push_down_column_names","specify_domains","Added 3 rows (tuples, objects, places). Inventory only."],
+        ["catalogue table","","pipelines","retained","","build_catalogue",""],
+        ["catalogue table","","datasets","retained","","build_catalogue",""],
+        ["catalogue table","","child_data_parent_dataset","retained","surfontologise_columns","none","Added 3 rows (/univ_d/sal_info_tuples, /univ_d/column_to_generic_place_mapping, /univ_d/object_source_provenance). Retired 1 row (/univ_d/sal_info). Inventory only."],
+        ["catalogue table","","tables","retained","surfontologise_columns","none","Added 3 rows (/univ_d/sal_info_tuples, /univ_d/column_to_generic_place_mapping, /univ_d/object_source_provenance). Retired 1 row (/univ_d/sal_info). Inventory only."],
+        ["catalogue table","","columns","retained","surfontologise_columns","none","Added 15 rows (/univ_d/sal_info_tuples.sal_info_tuples (bie-ids), /univ_d/column_to_generic_place_mapping.generic_places (string), /univ_d/column_to_generic_place_mapping.columns (string), /univ_d/object_source_provenance.tuples (bie-ids), and 11 more). Retired 3 rows (/univ_d/sal_info.dept (bie-ids), /univ_d/sal_info.sal_floor (bie-ids), /univ_d/sal_info.category (bie-ids)). Inventory only."],
+        ["catalogue table","","element_column_set_domain","retained","push_down_column_names","specify_domains","Retired 3 rows (/univ_d/sal_info.dept (d_dept), /univ_d/sal_info.sal_floor (d_sal_floor), /univ_d/sal_info.category (d_category)). Inventory only."],
+        ["catalogue table","","tuple_place_tuple_mapping","retained","load","tuple_arity_reduction","Added 12 rows."],
+        ["catalogue table","","object_tables","retained","surfontologise_columns","none","Added 1 row (/univ_d/sal_info_tuples). Retired 1 row (/univ_d/sal_info). Inventory only."],
+        ["catalogue table","","object_columns","retained","surfontologise_columns","none","Added 4 rows (/univ_d/sal_info_tuples.sal_info_tuples (bie-ids), /univ_d/object_source_provenance.tuples (bie-ids), /univ_d/object_source_provenance.objects (bie-ids), /univ_d/object_source_provenance.column_objects (bie-ids)). Retired 3 rows (/univ_d/sal_info.dept (bie-ids), /univ_d/sal_info.sal_floor (bie-ids), /univ_d/sal_info.category (bie-ids)). Inventory only."],
+        ["catalogue table","","element_table_set_table_kind","retained","surfontologise_columns","none","Added 1 row (/univ_d/sal_info_tuples). Inventory only."],
+        ["catalogue table","","tuple_arity_reductions","retained","load","none","Added 1 row (/univ_d/sal_info). Inventory only."],
+        ["table","","sal_info","retired","surfontologise_d_category","tuple_arity_reduction",""],
+        ["table","reference object-to-value mapping","d_dept_values","retained","","surfontologise_d_dept",""],
+        ["table","reference object-to-value mapping","d_sal_floor_values","retained","","surfontologise_d_sal_floor",""],
+        ["table","reference object-to-value mapping","d_category_values","retained","","surfontologise_d_category",""],
+        ["table","","cells_in_columns","retained","","surfontologise_columns",""],
+        ["table","reference objects","column_objects","retained","","surfontologise_columns",""],
+        ["table","reference object-to-value mapping","column_objects_values","retained","","surfontologise_columns",""],
+        ["table","reference tuples","sal_info_tuples","constructed","","tuple_arity_reduction",""],
+        ["table","","column_to_generic_place_mapping","constructed","","tuple_arity_reduction",""],
+        ["table","","object_source_provenance","constructed","","tuple_arity_reduction",""]
+      ]
+    }
+  },
+  {
+    "title": "Completeness",
+    "description": "Shows every active data and catalogue table.",
+    "sections": [
+      {
+        "label": "",
+        "tables": [
+          {
+            "heading": "sal_info_tuples",
+            "headings": ["sal_info_tuples"],
+            "rows": [
+              ["TUP-1"],
+              ["TUP-2"],
+              ["TUP-3"],
+              ["TUP-4"]
+            ],
+            "originals": [
+              [0,0,"cs | 75000 | prof"],
+              [1,0,"math | 60000 | prof"],
+              [2,0,"cs | 60000 | assoc_prof"],
+              [3,0,"math | 45000 | assoc_prof"]
+            ]
+          },
+          {
+            "heading": "cells_in_columns",
+            "headings": ["cells","columns"],
+            "rows": [
+              ["C1-01","COL-1"],
+              ["C1-02","COL-1"],
+              ["C2-01","COL-2"],
+              ["C2-02","COL-2"],
+              ["C2-03","COL-2"],
+              ["C3-01","COL-3"],
+              ["C3-02","COL-3"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [0,1,"dept"],
+              [1,0,"math"],
+              [1,1,"dept"],
+              [2,0,"75000"],
+              [2,1,"sal_floor"],
+              [3,0,"60000"],
+              [3,1,"sal_floor"],
+              [4,0,"45000"],
+              [4,1,"sal_floor"],
+              [5,0,"prof"],
+              [5,1,"category"],
+              [6,0,"assoc_prof"],
+              [6,1,"category"]
+            ]
+          },
+          {
+            "heading": "column_objects",
+            "headings": ["column_objects"],
+            "rows": [
+              ["COL-1"],
+              ["COL-2"],
+              ["COL-3"]
+            ],
+            "originals": [
+              [0,0,"dept"],
+              [1,0,"sal_floor"],
+              [2,0,"category"]
+            ]
+          },
+          {
+            "heading": "column_objects_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["COL-1","/univ_d/d_dept/d_dept"],
+              ["COL-2","/univ_d/d_sal_floor/d_sal_floor"],
+              ["COL-3","/univ_d/d_category/d_category"]
+            ],
+            "originals": [
+              [0,0,"dept"],
+              [1,0,"sal_floor"],
+              [2,0,"category"]
+            ]
+          },
+          {
+            "heading": "d_dept_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["C1-01","cs"],
+              ["C1-02","math"]
+            ],
+            "originals": [
+              [0,0,"cs"],
+              [1,0,"math"]
+            ]
+          },
+          {
+            "heading": "d_sal_floor_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["C2-01",75000],
+              ["C2-02",60000],
+              ["C2-03",45000]
+            ],
+            "originals": [
+              [0,0,"75000"],
+              [1,0,"60000"],
+              [2,0,"45000"]
+            ]
+          },
+          {
+            "heading": "d_category_values",
+            "headings": ["bie_ids","values"],
+            "rows": [
+              ["C3-01","prof"],
+              ["C3-02","assoc_prof"]
+            ],
+            "originals": [
+              [0,0,"prof"],
+              [1,0,"assoc_prof"]
+            ]
+          },
+          {
+            "heading": "object_source_provenance",
+            "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+            "rows": [
+              ["TUP-1","C1-01","COL-1","place1","d_dept","univ_d","sal_info","cell","1","dept","1","cs"],
+              ["TUP-1","C2-01","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","1","prof","2",75000],
+              ["TUP-1","C3-01","COL-3","place3","d_category","univ_d","sal_info","column header","(empty)","prof","2","prof"],
+              ["TUP-2","C1-02","COL-1","place1","d_dept","univ_d","sal_info","cell","2","dept","1","math"],
+              ["TUP-2","C2-02","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","2","prof","2",60000],
+              ["TUP-2","C3-01","COL-3","place3","d_category","univ_d","sal_info","column header","(empty)","prof","2","prof"],
+              ["TUP-3","C1-01","COL-1","place1","d_dept","univ_d","sal_info","cell","1","dept","1","cs"],
+              ["TUP-3","C2-02","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","1","assoc_prof","3",60000],
+              ["TUP-3","C3-02","COL-3","place3","d_category","univ_d","sal_info","column header","(empty)","assoc_prof","3","assoc_prof"],
+              ["TUP-4","C1-02","COL-1","place1","d_dept","univ_d","sal_info","cell","2","dept","1","math"],
+              ["TUP-4","C2-03","COL-2","place2","d_sal_floor","univ_d","sal_info","cell","2","assoc_prof","3",45000],
+              ["TUP-4","C3-02","COL-3","place3","d_category","univ_d","sal_info","column header","(empty)","assoc_prof","3","assoc_prof"]
+            ],
+            "originals": [
+              [0,0,"cs | 75000 | prof"],
+              [0,1,"cs"],
+              [0,2,"dept"],
+              [1,0,"cs | 75000 | prof"],
+              [1,1,"75000"],
+              [1,2,"sal_floor"],
+              [2,0,"cs | 75000 | prof"],
+              [2,1,"prof"],
+              [2,2,"category"],
+              [3,0,"math | 60000 | prof"],
+              [3,1,"math"],
+              [3,2,"dept"],
+              [4,0,"math | 60000 | prof"],
+              [4,1,"60000"],
+              [4,2,"sal_floor"],
+              [5,0,"math | 60000 | prof"],
+              [5,1,"prof"],
+              [5,2,"category"],
+              [6,0,"cs | 60000 | assoc_prof"],
+              [6,1,"cs"],
+              [6,2,"dept"],
+              [7,0,"cs | 60000 | assoc_prof"],
+              [7,1,"60000"],
+              [7,2,"sal_floor"],
+              [8,0,"cs | 60000 | assoc_prof"],
+              [8,1,"assoc_prof"],
+              [8,2,"category"],
+              [9,0,"math | 45000 | assoc_prof"],
+              [9,1,"math"],
+              [9,2,"dept"],
+              [10,0,"math | 45000 | assoc_prof"],
+              [10,1,"45000"],
+              [10,2,"sal_floor"],
+              [11,0,"math | 45000 | assoc_prof"],
+              [11,1,"assoc_prof"],
+              [11,2,"category"]
+            ]
+          },
+          {
+            "heading": "column_to_generic_place_mapping",
+            "headings": ["generic_places","columns"],
+            "rows": [
+              ["place1","dept"],
+              ["place2","sal_floor"],
+              ["place3","category"]
+            ]
+          },
+          {
+            "heading": "domains",
+            "headings": ["domain_names"],
+            "rows": [
+              ["d_dept"],
+              ["d_sal_floor"],
+              ["d_category"],
+              ["tuples"],
+              ["objects"],
+              ["places"]
+            ]
+          },
+          {
+            "heading": "pipelines",
+            "headings": ["pipeline_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","load","(empty)"]
+            ]
+          },
+          {
+            "heading": "datasets",
+            "headings": ["pipeline_names","dataset_paths","dataset_names","dataset_titles","dataset_descriptions","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","univ_d","(empty)","(empty)","load","(empty)"]
+            ]
+          },
+          {
+            "heading": "child_data_parent_dataset",
+            "headings": ["pipeline_names","parent_dataset_paths","child_kinds","child_names","child_ordinals","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","table","sal_info",1,"load","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","table","d_dept",2,"surfontologise_d_dept","push_down_dept"],
+              ["univ_d_pipeline","/univ_d/","table","d_dept_values",3,"surfontologise_d_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","d_sal_floor",4,"surfontologise_d_sal_floor","push_down_sal_floor"],
+              ["univ_d_pipeline","/univ_d/","table","d_sal_floor_values",5,"surfontologise_d_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","d_category",6,"surfontologise_d_category","push_down_category"],
+              ["univ_d_pipeline","/univ_d/","table","d_category_values",7,"surfontologise_d_category","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","cells_in_columns",8,"push_down_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","column_objects",9,"surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","column_objects_values",10,"surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","sal_info_tuples",11,"tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","column_to_generic_place_mapping",12,"tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","table","object_source_provenance",13,"tuple_arity_reduction","(empty)"]
+            ]
+          },
+          {
+            "heading": "tables",
+            "headings": ["pipeline_names","dataset_paths","table_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","load","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_dept","surfontologise_d_dept","push_down_dept"],
+              ["univ_d_pipeline","/univ_d/","d_dept_values","surfontologise_d_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor","surfontologise_d_sal_floor","push_down_sal_floor"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor_values","surfontologise_d_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_category","surfontologise_d_category","push_down_category"],
+              ["univ_d_pipeline","/univ_d/","d_category_values","surfontologise_d_category","(empty)"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","push_down_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects_values","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info_tuples","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_to_generic_place_mapping","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","tuple_arity_reduction","(empty)"]
+            ]
+          },
+          {
+            "heading": "columns",
+            "headings": ["pipeline_names","dataset_paths","table_names","column_names","datatype_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","dept","string","load","surfontologise_d_dept"],
+              ["univ_d_pipeline","/univ_d/","sal_info","prof","integer","load","push_down_column_names"],
+              ["univ_d_pipeline","/univ_d/","sal_info","assoc_prof","integer","load","push_down_column_names"],
+              ["univ_d_pipeline","/univ_d/","sal_info","sal_floor","integer","push_down_column_names","surfontologise_d_sal_floor"],
+              ["univ_d_pipeline","/univ_d/","sal_info","category","string","push_down_column_names","surfontologise_d_category"],
+              ["univ_d_pipeline","/univ_d/","sal_info","dept","bie-ids","surfontologise_d_dept","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_dept","d_dept","bie-ids","surfontologise_d_dept","push_down_dept"],
+              ["univ_d_pipeline","/univ_d/","d_dept_values","bie_ids","bie-ids","surfontologise_d_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_dept_values","values","string","surfontologise_d_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info","sal_floor","bie-ids","surfontologise_d_sal_floor","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor","d_sal_floor","bie-ids","surfontologise_d_sal_floor","push_down_sal_floor"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor_values","bie_ids","bie-ids","surfontologise_d_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor_values","values","integer","surfontologise_d_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info","category","bie-ids","surfontologise_d_category","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_category","d_category","bie-ids","surfontologise_d_category","push_down_category"],
+              ["univ_d_pipeline","/univ_d/","d_category_values","bie_ids","bie-ids","surfontologise_d_category","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_category_values","values","string","surfontologise_d_category","(empty)"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","cells","bie-ids","push_down_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","columns","string","push_down_dept","surfontologise_columns"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","columns","bie-ids","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects","column_objects","bie-ids","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects_values","bie_ids","bie-ids","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects_values","values","string","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info_tuples","sal_info_tuples","bie-ids","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_to_generic_place_mapping","generic_places","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_to_generic_place_mapping","columns","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","tuples","bie-ids","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","objects","bie-ids","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","column_objects","bie-ids","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","places","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","domain_names","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","source_dataset","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","source_table","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","source_kind","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","source_row","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","source_column","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","source_column_number","string","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","source_value","string","tuple_arity_reduction","(empty)"]
+            ]
+          },
+          {
+            "heading": "element_column_set_domain",
+            "headings": ["pipeline_names","dataset_paths","table_names","column_names","domain_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","dept","d_dept","specify_domains","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","sal_info","prof","d_sal_floor","specify_domains","push_down_column_names"],
+              ["univ_d_pipeline","/univ_d/","sal_info","assoc_prof","d_sal_floor","specify_domains","push_down_column_names"],
+              ["univ_d_pipeline","/univ_d/","sal_info","sal_floor","d_sal_floor","push_down_column_names","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","sal_info","category","d_category","push_down_column_names","tuple_arity_reduction"]
+            ]
+          },
+          {
+            "heading": "tuple_place_tuple_mapping",
+            "headings": ["tuples","objects","places"],
+            "rows": [
+              ["TUP-1","C1-01","place1"],
+              ["TUP-1","C2-01","place2"],
+              ["TUP-1","C3-01","place3"],
+              ["TUP-2","C1-02","place1"],
+              ["TUP-2","C2-02","place2"],
+              ["TUP-2","C3-01","place3"],
+              ["TUP-3","C1-01","place1"],
+              ["TUP-3","C2-02","place2"],
+              ["TUP-3","C3-02","place3"],
+              ["TUP-4","C1-02","place1"],
+              ["TUP-4","C2-03","place2"],
+              ["TUP-4","C3-02","place3"]
+            ],
+            "originals": [
+              [0,0,"cs | 75000 | prof"],
+              [0,1,"cs"],
+              [1,0,"cs | 75000 | prof"],
+              [1,1,"75000"],
+              [2,0,"cs | 75000 | prof"],
+              [2,1,"prof"],
+              [3,0,"math | 60000 | prof"],
+              [3,1,"math"],
+              [4,0,"math | 60000 | prof"],
+              [4,1,"60000"],
+              [5,0,"math | 60000 | prof"],
+              [5,1,"prof"],
+              [6,0,"cs | 60000 | assoc_prof"],
+              [6,1,"cs"],
+              [7,0,"cs | 60000 | assoc_prof"],
+              [7,1,"60000"],
+              [8,0,"cs | 60000 | assoc_prof"],
+              [8,1,"assoc_prof"],
+              [9,0,"math | 45000 | assoc_prof"],
+              [9,1,"math"],
+              [10,0,"math | 45000 | assoc_prof"],
+              [10,1,"45000"],
+              [11,0,"math | 45000 | assoc_prof"],
+              [11,1,"assoc_prof"]
+            ]
+          },
+          {
+            "heading": "table_kinds",
+            "headings": ["table_kind_names","super_kind_names"],
+            "rows": [
+              ["reference","(empty)"],
+              ["reference objects","reference"],
+              ["reference object-to-value mapping","reference"],
+              ["reference tuples","reference objects"]
+            ]
+          },
+          {
+            "heading": "object_tables",
+            "headings": ["pipeline_names","dataset_paths","table_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","d_dept","surfontologise_d_dept","push_down_dept"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor","surfontologise_d_sal_floor","push_down_sal_floor"],
+              ["univ_d_pipeline","/univ_d/","sal_info","surfontologise_d_category","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_category","surfontologise_d_category","push_down_category"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info_tuples","tuple_arity_reduction","(empty)"]
+            ]
+          },
+          {
+            "heading": "object_columns",
+            "headings": ["pipeline_names","dataset_paths","table_names","column_names","datatype_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","dept","bie-ids","surfontologise_d_dept","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_dept","d_dept","bie-ids","surfontologise_d_dept","push_down_dept"],
+              ["univ_d_pipeline","/univ_d/","d_dept_values","bie_ids","bie-ids","surfontologise_d_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info","sal_floor","bie-ids","surfontologise_d_sal_floor","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor","d_sal_floor","bie-ids","surfontologise_d_sal_floor","push_down_sal_floor"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor_values","bie_ids","bie-ids","surfontologise_d_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info","category","bie-ids","surfontologise_d_category","tuple_arity_reduction"],
+              ["univ_d_pipeline","/univ_d/","d_category","d_category","bie-ids","surfontologise_d_category","push_down_category"],
+              ["univ_d_pipeline","/univ_d/","d_category_values","bie_ids","bie-ids","surfontologise_d_category","(empty)"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","cells","bie-ids","push_down_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","columns","bie-ids","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects","column_objects","bie-ids","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects_values","bie_ids","bie-ids","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info_tuples","sal_info_tuples","bie-ids","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","tuples","bie-ids","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","objects","bie-ids","tuple_arity_reduction","(empty)"],
+              ["univ_d_pipeline","/univ_d/","object_source_provenance","column_objects","bie-ids","tuple_arity_reduction","(empty)"]
+            ]
+          },
+          {
+            "heading": "element_table_set_table_kind",
+            "headings": ["pipeline_names","dataset_paths","table_names","table_kind_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","d_dept","reference objects","surfontologise_d_dept","push_down_dept"],
+              ["univ_d_pipeline","/univ_d/","d_dept_values","reference object-to-value mapping","surfontologise_d_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor","reference objects","surfontologise_d_sal_floor","push_down_sal_floor"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor_values","reference object-to-value mapping","surfontologise_d_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_category","reference objects","surfontologise_d_category","push_down_category"],
+              ["univ_d_pipeline","/univ_d/","d_category_values","reference object-to-value mapping","surfontologise_d_category","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects","reference objects","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","column_objects_values","reference object-to-value mapping","surfontologise_columns","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info_tuples","reference tuples","tuple_arity_reduction","(empty)"]
+            ]
+          },
+          {
+            "heading": "surfontologisations",
+            "headings": ["pipeline_names","dataset_paths","table_names","column_names","reference_objects_table_names","mapping_table_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","dept","d_dept","d_dept_values","surfontologise_d_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info","sal_floor","d_sal_floor","d_sal_floor_values","surfontologise_d_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","sal_info","category","d_category","d_category_values","surfontologise_d_category","(empty)"],
+              ["univ_d_pipeline","/univ_d/","cells_in_columns","columns","column_objects","column_objects_values","surfontologise_columns","(empty)"]
+            ]
+          },
+          {
+            "heading": "pushdowns",
+            "headings": ["pipeline_names","dataset_paths","table_names","column_names","reference_objects_table_names","mapping_table_names","relation_table_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","d_dept","d_dept","d_dept","d_dept_values","cells_in_columns","push_down_dept","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_sal_floor","d_sal_floor","d_sal_floor","d_sal_floor_values","cells_in_columns","push_down_sal_floor","(empty)"],
+              ["univ_d_pipeline","/univ_d/","d_category","d_category","d_category","d_category_values","cells_in_columns","push_down_category","(empty)"]
+            ]
+          },
+          {
+            "heading": "tuple_arity_reductions",
+            "headings": ["pipeline_names","dataset_paths","table_names","tuple_table_names","mapping_table_names","constructed_on","retired_on"],
+            "rows": [
+              ["univ_d_pipeline","/univ_d/","sal_info","sal_info_tuples","tuple_place_tuple_mapping","tuple_arity_reduction","(empty)"]
+            ]
+          }
+        ]
+      }
+    ],
+    "inventory": {
+      "heading": "inventory",
+      "headings": ["carrier_kinds","table_kinds","carrier_names","statuses","input_from_transformations","last_shown_on","notes"],
+      "rows": [
+        ["transformation","(empty)","completeness","(empty)","(empty)","(empty)","Shows every active data and catalogue table."],
+        ["catalogue table","(empty)","domains","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","pipelines","retained","load","completeness","(empty)"],
+        ["catalogue table","(empty)","datasets","retained","load","completeness","(empty)"],
+        ["catalogue table","(empty)","child_data_parent_dataset","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","tables","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","columns","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","element_column_set_domain","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","tuple_place_tuple_mapping","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","table_kinds","retained","load","completeness","(empty)"],
+        ["catalogue table","(empty)","object_tables","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","object_columns","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","element_table_set_table_kind","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["catalogue table","(empty)","surfontologisations","retained","surfontologise_columns","completeness","(empty)"],
+        ["catalogue table","(empty)","pushdowns","retained","push_down_category","completeness","(empty)"],
+        ["catalogue table","(empty)","tuple_arity_reductions","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["table","(empty)","sal_info","retired","surfontologise_d_category","tuple_arity_reduction","(empty)"],
+        ["table","reference objects","d_dept","retired","surfontologise_d_dept","push_down_dept","(empty)"],
+        ["table","reference object-to-value mapping","d_dept_values","retained","surfontologise_d_dept","completeness","(empty)"],
+        ["table","reference objects","d_sal_floor","retired","surfontologise_d_sal_floor","push_down_sal_floor","(empty)"],
+        ["table","reference object-to-value mapping","d_sal_floor_values","retained","surfontologise_d_sal_floor","completeness","(empty)"],
+        ["table","reference objects","d_category","retired","surfontologise_d_category","push_down_category","(empty)"],
+        ["table","reference object-to-value mapping","d_category_values","retained","surfontologise_d_category","completeness","(empty)"],
+        ["table","(empty)","cells_in_columns","retained","surfontologise_columns","completeness","(empty)"],
+        ["table","reference objects","column_objects","retained","surfontologise_columns","completeness","(empty)"],
+        ["table","reference object-to-value mapping","column_objects_values","retained","surfontologise_columns","completeness","(empty)"],
+        ["table","reference tuples","sal_info_tuples","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["table","(empty)","column_to_generic_place_mapping","retained","tuple_arity_reduction","completeness","(empty)"],
+        ["table","(empty)","object_source_provenance","retained","tuple_arity_reduction","completeness","(empty)"]
+      ]
+    }
+  }
+]

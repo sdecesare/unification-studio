@@ -1,0 +1,245 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise company cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise date cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise price cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down company",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down date",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down price",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "stock_tuples",
+      "headings": ["stock_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"],
+        ["TUP-3"],
+        ["TUP-4"],
+        ["TUP-5"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C1-03","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"],
+        ["C3-03","COL-3"],
+        ["C3-04","COL-3"],
+        ["C3-05","COL-3"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/stock_schema_i/d_company/d_company"],
+        ["COL-2","/stock_schema_i/d_date/d_date"],
+        ["COL-3","/stock_schema_i/d_price/d_price"]
+      ]
+    },
+    {
+      "heading": "d_company_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","coa"],
+        ["C1-02","cob"],
+        ["C1-03","coc"]
+      ]
+    },
+    {
+      "heading": "d_date_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01","2008-01-02"],
+        ["C2-02","2008-01-03"]
+      ]
+    },
+    {
+      "heading": "d_price_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01",27.2],
+        ["C3-02",120],
+        ["C3-03",194.84],
+        ["C3-04",27.3],
+        ["C3-05",196.5]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_company","stock_schema_i","stock","cell","1","company","1","coa"],
+        ["TUP-1","C2-01","COL-2","place2","d_date","stock_schema_i","stock","cell","1","date","2","2008-01-02"],
+        ["TUP-1","C3-01","COL-3","place3","d_price","stock_schema_i","stock","cell","1","price","3",27.2],
+        ["TUP-2","C1-02","COL-1","place1","d_company","stock_schema_i","stock","cell","2","company","1","cob"],
+        ["TUP-2","C2-01","COL-2","place2","d_date","stock_schema_i","stock","cell","2","date","2","2008-01-02"],
+        ["TUP-2","C3-02","COL-3","place3","d_price","stock_schema_i","stock","cell","2","price","3",120],
+        ["TUP-3","C1-03","COL-1","place1","d_company","stock_schema_i","stock","cell","3","company","1","coc"],
+        ["TUP-3","C2-01","COL-2","place2","d_date","stock_schema_i","stock","cell","3","date","2","2008-01-02"],
+        ["TUP-3","C3-03","COL-3","place3","d_price","stock_schema_i","stock","cell","3","price","3",194.84],
+        ["TUP-4","C1-01","COL-1","place1","d_company","stock_schema_i","stock","cell","4","company","1","coa"],
+        ["TUP-4","C2-02","COL-2","place2","d_date","stock_schema_i","stock","cell","4","date","2","2008-01-03"],
+        ["TUP-4","C3-04","COL-3","place3","d_price","stock_schema_i","stock","cell","4","price","3",27.3],
+        ["TUP-5","C1-03","COL-1","place1","d_company","stock_schema_i","stock","cell","5","company","1","coc"],
+        ["TUP-5","C2-02","COL-2","place2","d_date","stock_schema_i","stock","cell","5","date","2","2008-01-03"],
+        ["TUP-5","C3-05","COL-3","place3","d_price","stock_schema_i","stock","cell","5","price","3",196.5]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","company"],
+        ["place2","date"],
+        ["place3","price"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-01","place2"],
+        ["TUP-2","C3-02","place3"],
+        ["TUP-3","C1-03","place1"],
+        ["TUP-3","C2-01","place2"],
+        ["TUP-3","C3-03","place3"],
+        ["TUP-4","C1-01","place1"],
+        ["TUP-4","C2-02","place2"],
+        ["TUP-4","C3-04","place3"],
+        ["TUP-5","C1-03","place1"],
+        ["TUP-5","C2-02","place2"],
+        ["TUP-5","C3-05","place3"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["stock_schema_i / stock (5)"],
+      "inventoryRows": 19,
+      "digest": "9666f048ead96cc4"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "8ee33f0c2013eabf"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["stock_schema_i / stock (5)","domains (3)","element_column_set_domain (3)"],
+      "inventoryRows": 6,
+      "digest": "2458c33f9a5607a5"
+    },
+    {
+      "title": "Surfontologise column cells – d_company",
+      "tables": ["stock_schema_i / stock (5)","stock_schema_i / stock (5)","d_company (3)","d_company_values (3)"],
+      "inventoryRows": 13,
+      "digest": "8152ef7e747295d4"
+    },
+    {
+      "title": "Surfontologise column cells – d_date",
+      "tables": ["stock_schema_i / stock (5)","stock_schema_i / stock (5)","d_date (2)","d_date_values (2)"],
+      "inventoryRows": 15,
+      "digest": "47deff72e8fb34bb"
+    },
+    {
+      "title": "Surfontologise column cells – d_price",
+      "tables": ["stock_schema_i / stock (5)","stock_schema_i / stock (5)","d_price (5)","d_price_values (5)"],
+      "inventoryRows": 17,
+      "digest": "0a953589f01fe74c"
+    },
+    {
+      "title": "Push down company",
+      "tables": ["d_company (3)","cells_in_columns (3)"],
+      "inventoryRows": 18,
+      "digest": "006f7aaaf332e0b5"
+    },
+    {
+      "title": "Push down date",
+      "tables": ["d_date (2)","cells_in_columns (3)","cells_in_columns (5)"],
+      "inventoryRows": 17,
+      "digest": "9575aece2cd6856a"
+    },
+    {
+      "title": "Push down price",
+      "tables": ["d_price (5)","cells_in_columns (5)","cells_in_columns (10)"],
+      "inventoryRows": 16,
+      "digest": "e10be27b39b2a569"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (10)","cells_in_columns (10)","column_objects (3)","column_objects_values (3)"],
+      "inventoryRows": 17,
+      "digest": "bdb87b1be65b8d0b"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["stock_schema_i / stock (5)","stock_tuples (5)","tuple_place_tuple_mapping (15)","column_to_generic_place_mapping (3)","object_source_provenance (15)"],
+      "inventoryRows": 23,
+      "digest": "ed2b6daa18be0cb5"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["stock_tuples (5)","cells_in_columns (10)","column_objects (3)","column_objects_values (3)","d_company_values (3)","d_date_values (2)","d_price_values (5)","object_source_provenance (15)","column_to_generic_place_mapping (3)","domains (6)","pipelines (1)","datasets (1)","child_data_parent_dataset (13)","tables (13)","columns (36)","element_column_set_domain (3)","tuple_place_tuple_mapping (15)","table_kinds (4)","object_tables (7)","object_columns (17)","element_table_set_table_kind (9)","surfontologisations (4)","pushdowns (3)","tuple_arity_reductions (1)"],
+      "inventoryRows": 29,
+      "digest": "3a12691474969ea7"
+    }
+  ]
+}

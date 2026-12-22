@@ -1,0 +1,3 @@
+parent_dataset_paths,child_kinds,child_names
+/salesman_26/,table,salesman
+/salesman_26/,table,other_territories

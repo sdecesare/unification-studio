@@ -1,0 +1,141 @@
+{
+  "name": "ource",
+  "title": "ource (Krishnamurthy 1991)",
+  "description": "One of the three stock databases of Krishnamurthy, Litwin & Kent 1991 (euter, chwab and ource), each holding the closing price of each stock on each day. ource has one relation per stock, each with a tuple per day and the stock's closing price.",
+  "resources": [
+    {
+      "name": "ource__stk1",
+      "path": "stk1/stk1.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "cls_price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6986760613",
+        "data_table_page_version": 19,
+        "data_schema_page_id": "6987350378",
+        "data_schema_page_version": 9,
+        "dataset_path": "/ource/",
+        "confluence_dataset_path": "/three_stock_price_databases/ource/"
+      }
+    },
+    {
+      "name": "ource__stk2",
+      "path": "stk2/stk2.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "cls_price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6988136530",
+        "data_table_page_version": 14,
+        "data_schema_page_id": "6987972906",
+        "data_schema_page_version": 9,
+        "dataset_path": "/ource/",
+        "confluence_dataset_path": "/three_stock_price_databases/ource/"
+      }
+    },
+    {
+      "name": "ource__stk3",
+      "path": "stk3/stk3.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "cls_price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987088110",
+        "data_table_page_version": 14,
+        "data_schema_page_id": "6987350402",
+        "data_schema_page_version": 9,
+        "dataset_path": "/ource/",
+        "confluence_dataset_path": "/three_stock_price_databases/ource/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "6987874440",
+    "dataset_page_version": 8,
+    "dataset_schema_page_id": "7002292256",
+    "dataset_schema_page_version": 4,
+    "dataset_path": "/ource/",
+    "confluence_dataset_path": "/three_stock_price_databases/ource/"
+  }
+}

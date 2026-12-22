@@ -1,0 +1,65 @@
+{
+  "name": "stock_schema_i",
+  "title": "Stock Schema I (Miller 1993)",
+  "description": "One of the three relational schemas for stock prices in Miller, Ioannidis & Ramakrishnan 1993 (Figure 1): Stock Schema I, II and III. Stock Schema I has one Stock table with a row per company per date.",
+  "resources": [
+    {
+      "name": "stock_schema_i__stock",
+      "path": "stock/stock.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "company",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "company",
+          "date"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6986956814",
+        "data_table_page_version": 25,
+        "data_schema_page_id": "6987481187",
+        "data_schema_page_version": 11,
+        "dataset_path": "/stock_schema_i/",
+        "confluence_dataset_path": "/stock_schemas_i_to_iii/stock_schema_i/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "7011598392",
+    "dataset_page_version": 3,
+    "dataset_schema_page_id": "7002161341",
+    "dataset_schema_page_version": 5,
+    "dataset_path": "/stock_schema_i/",
+    "confluence_dataset_path": "/stock_schemas_i_to_iii/stock_schema_i/"
+  }
+}

@@ -1,0 +1,2 @@
+name,title,description
+univ_c,univ-C (Lakshmanan 1996),"One of the four databases of the federation in Lakshmanan, Sadri & Subramanian 1996 (Figure 2: univ-A, univ-B, univ-C and univ-D), each recording salary floors by employee category and department. univ-C has one relation per department (CS, Math), each with a row per category."

@@ -1,0 +1,71 @@
+{
+  "name": "salesman_24",
+  "title": "salesmen option 24 territories as a string of codes (Kent 1989)",
+  "description": "A salesman record with all the salesman's territories in one field, as a string of territory codes.",
+  "resources": [
+    {
+      "name": "salesman_24__salesman",
+      "path": "salesman/salesman.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "header": true,
+        "quoteChar": "\""
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "slsmn_num",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "dept",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          },
+          {
+            "name": "territories",
+            "type": "string",
+            "missingValues": [
+              ""
+            ]
+          }
+        ],
+        "missingValues": [],
+        "primaryKey": [
+          "slsmn_num"
+        ]
+      },
+      "x_confluence": {
+        "data_table_page_id": "6987710487",
+        "data_table_page_version": 18,
+        "data_schema_page_id": "6987645167",
+        "data_schema_page_version": 7,
+        "dataset_path": "/salesman_24/",
+        "confluence_dataset_path": "/salesmen_territory_layouts/salesman_24/"
+      }
+    }
+  ],
+  "x_confluence": {
+    "dataset_page_id": "7013433345",
+    "dataset_page_version": 3,
+    "dataset_schema_page_id": "7002292418",
+    "dataset_schema_page_version": 6,
+    "dataset_path": "/salesman_24/",
+    "confluence_dataset_path": "/salesmen_territory_layouts/salesman_24/"
+  }
+}

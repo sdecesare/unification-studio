@@ -1,0 +1,255 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise date cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise stk1 cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise stk2 cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise stk3 cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down date",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down stk1",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down stk2",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down stk3",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "r_tuples",
+      "headings": ["r_tuples"],
+      "rows": [
+        ["TUP-1"],
+        ["TUP-2"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C1-02","COL-1"],
+        ["C2-01","COL-2"],
+        ["C2-02","COL-2"],
+        ["C3-01","COL-3"],
+        ["C3-02","COL-3"],
+        ["C4-01","COL-4"],
+        ["C4-02","COL-4"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/chwab/d_date/d_date"],
+        ["COL-2","/chwab/d_stk1/d_stk1"],
+        ["COL-3","/chwab/d_stk2/d_stk2"],
+        ["COL-4","/chwab/d_stk3/d_stk3"]
+      ]
+    },
+    {
+      "heading": "d_date_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","2008-01-02"],
+        ["C1-02","2008-01-03"]
+      ]
+    },
+    {
+      "heading": "d_stk1_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01",27.2],
+        ["C2-02",27.3]
+      ]
+    },
+    {
+      "heading": "d_stk2_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01",120],
+        ["C3-02","(empty)"]
+      ]
+    },
+    {
+      "heading": "d_stk3_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01",194.84],
+        ["C4-02",196.5]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_date","chwab","r","cell","1","date","1","2008-01-02"],
+        ["TUP-1","C2-01","COL-2","place2","d_stk1","chwab","r","cell","1","stk1","2",27.2],
+        ["TUP-1","C3-01","COL-3","place3","d_stk2","chwab","r","cell","1","stk2","3",120],
+        ["TUP-1","C4-01","COL-4","place4","d_stk3","chwab","r","cell","1","stk3","4",194.84],
+        ["TUP-2","C1-02","COL-1","place1","d_date","chwab","r","cell","2","date","1","2008-01-03"],
+        ["TUP-2","C2-02","COL-2","place2","d_stk1","chwab","r","cell","2","stk1","2",27.3],
+        ["TUP-2","C3-02","COL-3","place3","d_stk2","chwab","r","cell","2","stk2","3","(empty)"],
+        ["TUP-2","C4-02","COL-4","place4","d_stk3","chwab","r","cell","2","stk3","4",196.5]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","date"],
+        ["place2","stk1"],
+        ["place3","stk2"],
+        ["place4","stk3"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-2","C1-02","place1"],
+        ["TUP-2","C2-02","place2"],
+        ["TUP-2","C3-02","place3"],
+        ["TUP-2","C4-02","place4"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["chwab / r (2)"],
+      "inventoryRows": 19,
+      "digest": "2099bf4d05583dc9"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "24510388c0a29b18"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["chwab / r (2)","domains (4)","element_column_set_domain (4)"],
+      "inventoryRows": 6,
+      "digest": "ce4969b19bbaa02e"
+    },
+    {
+      "title": "Surfontologise column cells – d_date",
+      "tables": ["chwab / r (2)","chwab / r (2)","d_date (2)","d_date_values (2)"],
+      "inventoryRows": 13,
+      "digest": "09cb1e238692f2e1"
+    },
+    {
+      "title": "Surfontologise column cells – d_stk1",
+      "tables": ["chwab / r (2)","chwab / r (2)","d_stk1 (2)","d_stk1_values (2)"],
+      "inventoryRows": 15,
+      "digest": "fb55cef6617669d7"
+    },
+    {
+      "title": "Surfontologise column cells – d_stk2",
+      "tables": ["chwab / r (2)","chwab / r (2)","d_stk2 (2)","d_stk2_values (2)"],
+      "inventoryRows": 17,
+      "digest": "218c47f808bf8efc"
+    },
+    {
+      "title": "Surfontologise column cells – d_stk3",
+      "tables": ["chwab / r (2)","chwab / r (2)","d_stk3 (2)","d_stk3_values (2)"],
+      "inventoryRows": 19,
+      "digest": "3c45ceb93d4ab4ae"
+    },
+    {
+      "title": "Push down date",
+      "tables": ["d_date (2)","cells_in_columns (2)"],
+      "inventoryRows": 20,
+      "digest": "cb84d04445dd6b70"
+    },
+    {
+      "title": "Push down stk1",
+      "tables": ["d_stk1 (2)","cells_in_columns (2)","cells_in_columns (4)"],
+      "inventoryRows": 19,
+      "digest": "359b93588e84d7c9"
+    },
+    {
+      "title": "Push down stk2",
+      "tables": ["d_stk2 (2)","cells_in_columns (4)","cells_in_columns (6)"],
+      "inventoryRows": 18,
+      "digest": "9c3f8a76326c0ebc"
+    },
+    {
+      "title": "Push down stk3",
+      "tables": ["d_stk3 (2)","cells_in_columns (6)","cells_in_columns (8)"],
+      "inventoryRows": 17,
+      "digest": "6073ed4fda1d40e6"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (8)","cells_in_columns (8)","column_objects (4)","column_objects_values (4)"],
+      "inventoryRows": 18,
+      "digest": "8d70b926c665b44c"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["chwab / r (2)","r_tuples (2)","tuple_place_tuple_mapping (8)","column_to_generic_place_mapping (4)","object_source_provenance (8)"],
+      "inventoryRows": 24,
+      "digest": "fa5677a805a0f042"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["r_tuples (2)","cells_in_columns (8)","column_objects (4)","column_objects_values (4)","d_date_values (2)","d_stk1_values (2)","d_stk2_values (2)","d_stk3_values (2)","object_source_provenance (8)","column_to_generic_place_mapping (4)","domains (7)","pipelines (1)","datasets (1)","child_data_parent_dataset (15)","tables (15)","columns (41)","element_column_set_domain (4)","tuple_place_tuple_mapping (8)","table_kinds (4)","object_tables (8)","object_columns (20)","element_table_set_table_kind (11)","surfontologisations (5)","pushdowns (4)","tuple_arity_reductions (1)"],
+      "inventoryRows": 31,
+      "digest": "2d73a0c09da9a62b"
+    }
+  ]
+}

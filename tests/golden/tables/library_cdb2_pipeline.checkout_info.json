@@ -1,0 +1,308 @@
+{
+  "outcome": "complete",
+  "records": [
+    {
+      "kind": "tableNames",
+      "title": "Push down table names",
+      "skipped": true
+    },
+    {
+      "kind": "datasetNames",
+      "title": "Push down dataset names",
+      "skipped": true
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise i_no cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise id_num cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise hour cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise day cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise month cells",
+      "skipped": false
+    },
+    {
+      "kind": "identifyCells",
+      "title": "Surfontologise year cells",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down i_no",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down id_num",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down hour",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down day",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down month",
+      "skipped": false
+    },
+    {
+      "kind": "columnPushdown",
+      "title": "Push down year",
+      "skipped": false
+    }
+  ],
+  "data": [
+    {
+      "heading": "checkout_info_tuples",
+      "headings": ["checkout_info_tuples"],
+      "rows": [
+        ["TUP-1"]
+      ]
+    },
+    {
+      "heading": "cells_in_columns",
+      "headings": ["cells","columns"],
+      "rows": [
+        ["C1-01","COL-1"],
+        ["C2-01","COL-2"],
+        ["C3-01","COL-3"],
+        ["C4-01","COL-4"],
+        ["C5-01","COL-5"],
+        ["C6-01","COL-6"]
+      ]
+    },
+    {
+      "heading": "column_objects",
+      "headings": ["column_objects"],
+      "rows": [
+        ["COL-1"],
+        ["COL-2"],
+        ["COL-3"],
+        ["COL-4"],
+        ["COL-5"],
+        ["COL-6"]
+      ]
+    },
+    {
+      "heading": "column_objects_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["COL-1","/library_cdb2/d_i_no/d_i_no"],
+        ["COL-2","/library_cdb2/d_id_num/d_id_num"],
+        ["COL-3","/library_cdb2/d_hour/d_hour"],
+        ["COL-4","/library_cdb2/d_day/d_day"],
+        ["COL-5","/library_cdb2/d_month/d_month"],
+        ["COL-6","/library_cdb2/d_year/d_year"]
+      ]
+    },
+    {
+      "heading": "d_i_no_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C1-01","e002"]
+      ]
+    },
+    {
+      "heading": "d_id_num_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C2-01",1002]
+      ]
+    },
+    {
+      "heading": "d_hour_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C3-01",12]
+      ]
+    },
+    {
+      "heading": "d_day_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C4-01",23]
+      ]
+    },
+    {
+      "heading": "d_month_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C5-01",11]
+      ]
+    },
+    {
+      "heading": "d_year_values",
+      "headings": ["bie_ids","values"],
+      "rows": [
+        ["C6-01",2026]
+      ]
+    },
+    {
+      "heading": "object_source_provenance",
+      "headings": ["tuples","objects","column_objects","places","domain_names","source_dataset","source_table","source_kind","source_row","source_column","source_column_number","source_value"],
+      "rows": [
+        ["TUP-1","C1-01","COL-1","place1","d_i_no","library_cdb2","checkout_info","cell","1","i_no","1","e002"],
+        ["TUP-1","C2-01","COL-2","place2","d_id_num","library_cdb2","checkout_info","cell","1","id_num","2",1002],
+        ["TUP-1","C3-01","COL-3","place3","d_hour","library_cdb2","checkout_info","cell","1","hour","3",12],
+        ["TUP-1","C4-01","COL-4","place4","d_day","library_cdb2","checkout_info","cell","1","day","4",23],
+        ["TUP-1","C5-01","COL-5","place5","d_month","library_cdb2","checkout_info","cell","1","month","5",11],
+        ["TUP-1","C6-01","COL-6","place6","d_year","library_cdb2","checkout_info","cell","1","year","6",2026]
+      ]
+    },
+    {
+      "heading": "column_to_generic_place_mapping",
+      "headings": ["generic_places","columns"],
+      "rows": [
+        ["place1","i_no"],
+        ["place2","id_num"],
+        ["place3","hour"],
+        ["place4","day"],
+        ["place5","month"],
+        ["place6","year"]
+      ]
+    },
+    {
+      "heading": "tuple_place_tuple_mapping",
+      "headings": ["tuples","objects","places"],
+      "rows": [
+        ["TUP-1","C1-01","place1"],
+        ["TUP-1","C2-01","place2"],
+        ["TUP-1","C3-01","place3"],
+        ["TUP-1","C4-01","place4"],
+        ["TUP-1","C5-01","place5"],
+        ["TUP-1","C6-01","place6"]
+      ]
+    }
+  ],
+  "sheetDigests": [
+    {
+      "title": "Load",
+      "tables": ["library_cdb2 / checkout_info (1)"],
+      "inventoryRows": 19,
+      "digest": "fbf7bf9b866d9aa6"
+    },
+    {
+      "title": "Build catalogue",
+      "tables": ["pipelines (1)","datasets (1)"],
+      "inventoryRows": 17,
+      "digest": "89f8e67a7834eaf8"
+    },
+    {
+      "title": "Specify domains",
+      "tables": ["library_cdb2 / checkout_info (1)","domains (6)","element_column_set_domain (6)"],
+      "inventoryRows": 6,
+      "digest": "df899bca52ddff4c"
+    },
+    {
+      "title": "Surfontologise column cells – d_i_no",
+      "tables": ["library_cdb2 / checkout_info (1)","library_cdb2 / checkout_info (1)","d_i_no (1)","d_i_no_values (1)"],
+      "inventoryRows": 13,
+      "digest": "72d44b1f022f0fc8"
+    },
+    {
+      "title": "Surfontologise column cells – d_id_num",
+      "tables": ["library_cdb2 / checkout_info (1)","library_cdb2 / checkout_info (1)","d_id_num (1)","d_id_num_values (1)"],
+      "inventoryRows": 15,
+      "digest": "5c205cc3916dd3bf"
+    },
+    {
+      "title": "Surfontologise column cells – d_hour",
+      "tables": ["library_cdb2 / checkout_info (1)","library_cdb2 / checkout_info (1)","d_hour (1)","d_hour_values (1)"],
+      "inventoryRows": 17,
+      "digest": "3b01b45269d16e50"
+    },
+    {
+      "title": "Surfontologise column cells – d_day",
+      "tables": ["library_cdb2 / checkout_info (1)","library_cdb2 / checkout_info (1)","d_day (1)","d_day_values (1)"],
+      "inventoryRows": 19,
+      "digest": "c380f3c3c878b7a2"
+    },
+    {
+      "title": "Surfontologise column cells – d_month",
+      "tables": ["library_cdb2 / checkout_info (1)","library_cdb2 / checkout_info (1)","d_month (1)","d_month_values (1)"],
+      "inventoryRows": 21,
+      "digest": "c325324fb526f1ee"
+    },
+    {
+      "title": "Surfontologise column cells – d_year",
+      "tables": ["library_cdb2 / checkout_info (1)","library_cdb2 / checkout_info (1)","d_year (1)","d_year_values (1)"],
+      "inventoryRows": 23,
+      "digest": "d4ae6479c86e7506"
+    },
+    {
+      "title": "Push down i_no",
+      "tables": ["d_i_no (1)","cells_in_columns (1)"],
+      "inventoryRows": 24,
+      "digest": "71083bbef65bc413"
+    },
+    {
+      "title": "Push down id_num",
+      "tables": ["d_id_num (1)","cells_in_columns (1)","cells_in_columns (2)"],
+      "inventoryRows": 23,
+      "digest": "27369702ac25657a"
+    },
+    {
+      "title": "Push down hour",
+      "tables": ["d_hour (1)","cells_in_columns (2)","cells_in_columns (3)"],
+      "inventoryRows": 22,
+      "digest": "026f8ea21d05d506"
+    },
+    {
+      "title": "Push down day",
+      "tables": ["d_day (1)","cells_in_columns (3)","cells_in_columns (4)"],
+      "inventoryRows": 21,
+      "digest": "3d6749a4769ff7d1"
+    },
+    {
+      "title": "Push down month",
+      "tables": ["d_month (1)","cells_in_columns (4)","cells_in_columns (5)"],
+      "inventoryRows": 20,
+      "digest": "5673c7c6031f0460"
+    },
+    {
+      "title": "Push down year",
+      "tables": ["d_year (1)","cells_in_columns (5)","cells_in_columns (6)"],
+      "inventoryRows": 19,
+      "digest": "160984c2101f5ac6"
+    },
+    {
+      "title": "Surfontologise columns",
+      "tables": ["cells_in_columns (6)","cells_in_columns (6)","column_objects (6)","column_objects_values (6)"],
+      "inventoryRows": 20,
+      "digest": "f725a57dc18a19f9"
+    },
+    {
+      "title": "Tuple arity reduction",
+      "tables": ["library_cdb2 / checkout_info (1)","checkout_info_tuples (1)","tuple_place_tuple_mapping (6)","column_to_generic_place_mapping (6)","object_source_provenance (6)"],
+      "inventoryRows": 26,
+      "digest": "bfaa8202e401402c"
+    },
+    {
+      "title": "Completeness",
+      "tables": ["checkout_info_tuples (1)","cells_in_columns (6)","column_objects (6)","column_objects_values (6)","d_i_no_values (1)","d_id_num_values (1)","d_hour_values (1)","d_day_values (1)","d_month_values (1)","d_year_values (1)","object_source_provenance (6)","column_to_generic_place_mapping (6)","domains (9)","pipelines (1)","datasets (1)","child_data_parent_dataset (19)","tables (19)","columns (51)","element_column_set_domain (6)","tuple_place_tuple_mapping (6)","table_kinds (4)","object_tables (10)","object_columns (26)","element_table_set_table_kind (15)","surfontologisations (7)","pushdowns (6)","tuple_arity_reductions (1)"],
+      "inventoryRows": 35,
+      "digest": "00defe87ddeeabb9"
+    }
+  ]
+}
