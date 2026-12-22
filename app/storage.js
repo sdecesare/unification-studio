@@ -1,18 +1,21 @@
 "use strict";
 
+// Pipeline files: naming, writing to storage, validation, and the structured
+// phase snapshots that are saved with a pipeline. No page access.
+
 function safeProjectFilename(name) {
   return name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 100) + ".unification.json";
 }
 
-function writeProject() {
-  const project = session.project.saved;
+const projectPrefix = "unification-studio-domain-layout-project:";
+
+// Writes a pipeline to the given storage. Returns whether it was stored.
+function writeProject(project, storage) {
   try {
     project.updatedAt = new Date().toISOString();
-    localStorage.setItem(projectPrefix + project.id, JSON.stringify(project));
-    projectStatus.textContent = project.name + " · Saved in this browser";
+    storage.setItem(projectPrefix + project.id, JSON.stringify(project));
     return true;
   } catch {
-    projectStatus.textContent = project.name + " · Browser storage unavailable. Download to keep your changes.";
     return false;
   }
 }
@@ -80,16 +83,6 @@ function structuredPhaseSnapshots(project) {
       graphs:complete?[{kind:"completeness",tables:complete.tables}]:[]};
   });
 }
-
-function scheduleProjectCapture() {
-  if (session.ui.captureScheduled) return;
-  session.ui.captureScheduled=true;
-  queueMicrotask(()=>{
-    session.ui.captureScheduled=false;
-    captureProject();
-  });
-}
-
 function validCheckpoint(checkpoint,version) {
   if (!checkpoint) return true;
   const sourceTables=tables=>Array.isArray(tables)&&tables.every(table=>table&&Array.isArray(table.columns)&&Array.isArray(table.rows));

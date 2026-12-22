@@ -1185,3 +1185,18 @@ function showDomainSpecification() {
     mode: session.run.source.layout.mode, assignments: session.run.source.layout.assignments, output: original
   });
 }
+
+function selectButton(title, item, accessibleName) {
+  const node = button(title, () => {
+    session.run.selection = item;
+    showSelect();
+    [...screen.querySelectorAll("table button")].find(control =>
+      control.getAttribute("aria-label") === accessibleName)?.focus();
+  });
+  const selected = session.run.selection?.kind === item.kind &&
+    session.run.selection.row === item.row && session.run.selection.column === item.column;
+  node.setAttribute("aria-label", accessibleName);
+  node.setAttribute("aria-pressed", selected);
+  if (selected) node.className = "selected";
+  return node;
+}

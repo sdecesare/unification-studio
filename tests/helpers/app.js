@@ -29,11 +29,12 @@ function wrap(context) {
   return context;
 }
 
-// These two files touch the page while loading; every other file only
+// These two files touch the page while loading: elements.js looks up the
+// fixed page elements and main.js starts the app. Every other file only
 // declares functions and constants.
-const needsPageAtLoad = new Set(["app.js", "main.js"]);
+const needsPageAtLoad = new Set(["elements.js", "main.js"]);
 
-/** The engine and model files, with no page at all. */
+/** Every file that only declares functions and constants, with no page at all. */
 function loadEngine() {
   const context = vm.createContext({console, TextEncoder, Blob});
   for (const name of scriptNames) if (!needsPageAtLoad.has(name)) script(name).runInContext(context);
